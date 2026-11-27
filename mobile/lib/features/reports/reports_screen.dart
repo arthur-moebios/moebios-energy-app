@@ -11,9 +11,11 @@ import '../../shared/app_widgets.dart';
 import '../../shared/battery_forecast.dart';
 import '../../shared/energy_summary.dart';
 import '../../shared/formatters.dart';
+import 'day/day_timeline_view.dart';
 import 'growatt/growatt_report_models.dart';
 import 'growatt/growatt_report_section.dart';
 import 'modes/modes_section.dart';
+import 'outlook/solar_outlook_view.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -30,7 +32,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   int _moduleWp = 460;
   int _summaryDays = 7;
   String _dateMode = 'day';
-  String _reportSection = 'planning';
+  // Meu dia is the first view and the one Relatórios opens on.
+  String _reportSection = 'day';
   String _historyScale = 'date';
   bool _includeBatteryRecharge = true;
   final _modesKey = GlobalKey<ModesSectionState>();
@@ -155,6 +158,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         );
 
         final isModes = _reportSection == 'modes';
+        // Meu dia and Previsão bring their own inverter and day pickers and
+        // talk to their own endpoints, not to the energy report.
+        final isDay = _reportSection == 'day';
+        final isOutlook = _reportSection == 'outlook';
+        final ownsScreen = isDay || isOutlook;
         final list = ListView(
           key: const PageStorageKey('mobile-reports'),
           physics: isModes ? const AlwaysScrollableScrollPhysics() : null,
@@ -170,12 +178,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ),
             const SizedBox(height: 7),
             Text(
-              'Consumo, do seu jeito.',
+              isDay
+                  ? 'O seu dia, hora a hora.'
+                  : isOutlook
+                  ? 'O sol dos próximos dias.'
+                  : 'Consumo, do seu jeito.',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 6),
             Text(
-              'Escolha um equipamento e um dia. Cada número vem das leituras gravadas.',
+              isDay
+                  ? 'De onde veio a energia da casa, em cada inversor.'
+                  : isOutlook
+                  ? 'O que a previsão do tempo significa para cada inversor.'
+                  : 'Escolha um equipamento e um dia. Cada número vem das leituras gravadas.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -183,9 +199,25 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             const SizedBox(height: 18),
             _reportSections(context),
             const SizedBox(height: 12),
-            _filters(context, inverters, chosenInverter),
-            const SizedBox(height: 16),
-            if (isModes)
+            if (!ownsScreen) ...[
+              _filters(context, inverters, chosenInverter),
+              const SizedBox(height: 16),
+            ],
+            if (isDay)
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: DayTimelineView(plantId: plantId),
+                ),
+              )
+            else if (isOutlook)
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: SolarOutlookView(plantId: plantId),
+                ),
+              )
+            else if (isModes)
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 760),
@@ -471,6 +503,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     runSpacing: 8,
     children:
         [
+          ('day', 'Meu dia', Icons.today_rounded),
+          ('outlook', 'Previsão', Icons.wb_sunny_outlined),
           ('planning', 'Planejamento', Icons.lightbulb_outline_rounded),
           ('history', 'Histórico', Icons.show_chart_rounded),
           ('battery', 'Bateria', Icons.battery_charging_full_rounded),

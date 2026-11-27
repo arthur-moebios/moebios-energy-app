@@ -1,0 +1,152 @@
+{
+ "status": "ok",
+ "message": null,
+ "generated_at": "2026-11-26T14:40:00-03:00",
+ "summary": {
+  "level": "attention",
+  "title": "Rede fora: Inversor A",
+  "text": "Inversor A: A rede caiu às 14:22. No consumo de agora (550 W) a bateria dura cerca de 15 h 30 min, até ~06:17 de amanhã.",
+  "inverter_id": 1
+ },
+ "forecast": {
+  "available": true,
+  "stale": false,
+  "message": "Previsão de sol atualizada às 12:16."
+ },
+ "inverters": [
+  {
+   "inverter_id": 1,
+   "name": "Inversor A",
+   "state": {
+    "online": true,
+    "data_age_seconds": 2,
+    "last_reading_at": "2026-11-26T14:39:58-03:00",
+    "grid": "absent",
+    "grid_since": "2026-11-26T14:22:37-03:00",
+    "grid_since_label": "desde as 14:22",
+    "house_on": "battery",
+    "has_battery": true,
+    "battery_percent": 99,
+    "load_w": 465,
+    "solar_w": 0
+   },
+   "outage_now": {
+    "started_at": "2026-11-26T14:22:37-03:00",
+    "started_label": "14:22",
+    "elapsed_label": "há 17 min",
+    "load_w": 555,
+    "load_basis": "current",
+    "battery_percent": 99,
+    "runtime_hours": 15.6,
+    "runtime_label": "15 h 30 min",
+    "runtime_beyond_horizon": false,
+    "ends_at": "2026-11-27T06:17:03-03:00",
+    "ends_at_label": "06:17 de amanhã",
+    "with_sun": {
+     "available": true,
+     "runtime_hours": 15,
+     "battery_empty_at": "2026-11-27T05:41:50-03:00",
+     "battery_empty_at_label": "05:41 da madrugada",
+     "holds_until_sun": false,
+     "sun_covers_load_at_label": "06:45 de amanhã",
+     "missing_kwh_24h": 0.2,
+     "missing_kwh_48h": 2.3,
+     "depends_on_panels": true,
+     "text": "Mesmo contando com o sol previsto (se você ligar os painéis no inversor), a bateria acaba às 05:41 da madrugada."
+    },
+    "reduce": [],
+    "generator": {
+     "level": "prepare",
+     "level_label": "Vale deixar preparado",
+     "min_power_w": 1500,
+     "text": "Vale deixar um gerador preparado: se a rede cair agora, a bateria do Inversor A aguenta o primeiro dia, mas faltariam cerca de 2,3 kWh de energia nas próximas 48 h, mesmo contando com o sol previsto (se você ligar os painéis no inversor). Um gerador de pelo menos 1.500 W atende o consumo normal da casa."
+    }
+   },
+   "cards": [
+    {
+     "code": "grid_down",
+     "severity": "info",
+     "icon": "grid",
+     "title": "Rede fora: Inversor A",
+     "text": "A rede caiu às 14:22. No consumo de agora (550 W) a bateria dura cerca de 15 h 30 min, até ~06:17 de amanhã.",
+     "since": "2026-11-26T14:22:37-03:00"
+    },
+    {
+     "code": "generator",
+     "severity": "warning",
+     "icon": "generator",
+     "title": "Gerador: Inversor A",
+     "text": "Vale deixar um gerador preparado: se a rede cair agora, a bateria do Inversor A aguenta o primeiro dia, mas faltariam cerca de 2,3 kWh de energia nas próximas 48 h, mesmo contando com o sol previsto (se você ligar os painéis no inversor). Um gerador de pelo menos 1.500 W atende o consumo normal da casa.",
+     "since": null
+    }
+   ]
+  },
+  {
+   "inverter_id": 2,
+   "name": "Inversor B",
+   "state": {
+    "online": true,
+    "data_age_seconds": 1,
+    "last_reading_at": "2026-11-26T14:39:59-03:00",
+    "grid": "absent",
+    "grid_since": "2026-11-26T14:22:40-03:00",
+    "grid_since_label": "desde as 14:22",
+    "house_on": "battery",
+    "has_battery": true,
+    "battery_percent": 100,
+    "load_w": 118,
+    "solar_w": 0
+   },
+   "outage_now": {
+    "started_at": "2026-11-26T14:22:40-03:00",
+    "started_label": "14:22",
+    "elapsed_label": "há 17 min",
+    "load_w": 25,
+    "load_basis": "current",
+    "battery_percent": 100,
+    "runtime_hours": null,
+    "runtime_label": "mais de 36 h",
+    "runtime_beyond_horizon": true,
+    "ends_at": null,
+    "ends_at_label": null,
+    "with_sun": {
+     "available": true,
+     "runtime_hours": null,
+     "battery_empty_at": null,
+     "battery_empty_at_label": "aguenta com o sol previsto",
+     "holds_until_sun": true,
+     "sun_covers_load_at_label": "agora",
+     "missing_kwh_24h": 0,
+     "missing_kwh_48h": 0,
+     "depends_on_panels": true,
+     "text": "Contando com o sol previsto (se você ligar os painéis no inversor), a bateria aguenta até o sol voltar."
+    },
+    "reduce": [],
+    "generator": {
+     "level": "none",
+     "level_label": "Não precisa",
+     "min_power_w": 1500,
+     "text": "Não precisa de gerador por enquanto: se a rede cair agora, a bateria do Inversor B e o sol previsto cobrem os próximos 2 dias (se você ligar os painéis no inversor)."
+    }
+   },
+   "cards": [
+    {
+     "code": "grid_down",
+     "severity": "info",
+     "icon": "grid",
+     "title": "Rede fora: Inversor B",
+     "text": "A rede caiu às 14:22. No consumo de agora (25 W) a bateria dura mais de 36 h.",
+     "since": "2026-11-26T14:22:40-03:00"
+    },
+    {
+     "code": "low_sun_today",
+     "severity": "info",
+     "icon": "sun",
+     "title": "Hoje com pouco sol",
+     "text": "Hoje deve ser chuvoso: os painéis do Inversor B devem gerar cerca de 27% de um dia de sol (~5,7 kWh), se você ligar os painéis no inversor.",
+     "since": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,874 @@
+{
+ "status": "ok",
+ "message": "Previsão de sol atualizada às 12:16.",
+ "generated_at": "2026-11-27T12:16:40-03:00",
+ "stale": false,
+ "source": {
+  "name": "Open-Meteo",
+  "url": "https://open-meteo.com/",
+  "text": "Previsão do tempo do Open-Meteo para a localização cadastrada da planta, atualizada às 12:16.",
+  "updated_at": "2026-11-27T12:16:20-03:00"
+ },
+ "location": {
+  "latitude": -23.55,
+  "longitude": -46.63,
+  "elevation_m": 760,
+  "timezone": "America/Sao_Paulo"
+ },
+ "now": {
+  "irradiance_wm2": 764,
+  "cloud_cover_percent": 100,
+  "sky": {
+   "code": "partly",
+   "label": "Sol entre nuvens finas",
+   "text": "Céu encoberto, mas com boa claridade: os painéis devem gerar bem, um pouco menos que num céu aberto.",
+   "sun_percent": 76
+  },
+  "is_day": true,
+  "temperature_c": 22.1,
+  "label": "Sol forte",
+  "measured_at": "2026-11-27T12:15:00-03:00"
+ },
+ "days": [
+  {
+   "date": "2026-11-27",
+   "label": "Hoje",
+   "condition": "partly_cloudy",
+   "condition_label": "Sol entre nuvens",
+   "sun_percent": 67,
+   "cloud_cover_percent": 92,
+   "sky": {
+    "code": "partly",
+    "label": "Sol entre nuvens finas",
+    "text": "Céu encoberto, mas com boa claridade: os painéis devem gerar bem, um pouco menos que num céu aberto.",
+    "sun_percent": 67
+   },
+   "rain_chance_percent": 90,
+   "rain_mm": 3.8,
+   "sunrise": "04:59",
+   "sunset": "18:21",
+   "irradiation_kwh_m2": 5.4,
+   "clear_day_irradiation_kwh_m2": 8.03,
+   "hourly": [
+    {
+     "hour": 0,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 90
+    },
+    {
+     "hour": 1,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 73
+    },
+    {
+     "hour": 2,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 98,
+     "rain_chance_percent": 63
+    },
+    {
+     "hour": 3,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 99,
+     "rain_chance_percent": 71
+    },
+    {
+     "hour": 4,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 85
+    },
+    {
+     "hour": 5,
+     "irradiance_wm2": 45,
+     "cloud_cover_percent": 99,
+     "rain_chance_percent": 90
+    },
+    {
+     "hour": 6,
+     "irradiance_wm2": 218,
+     "cloud_cover_percent": 92,
+     "rain_chance_percent": 74
+    },
+    {
+     "hour": 7,
+     "irradiance_wm2": 433,
+     "cloud_cover_percent": 79,
+     "rain_chance_percent": 48
+    },
+    {
+     "hour": 8,
+     "irradiance_wm2": 585,
+     "cloud_cover_percent": 64,
+     "rain_chance_percent": 29
+    },
+    {
+     "hour": 9,
+     "irradiance_wm2": 625,
+     "cloud_cover_percent": 81,
+     "rain_chance_percent": 25
+    },
+    {
+     "hour": 10,
+     "irradiance_wm2": 742,
+     "cloud_cover_percent": 70,
+     "rain_chance_percent": 28
+    },
+    {
+     "hour": 11,
+     "irradiance_wm2": 768,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 31
+    },
+    {
+     "hour": 12,
+     "irradiance_wm2": 731,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 32
+    },
+    {
+     "hour": 13,
+     "irradiance_wm2": 509,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 33
+    },
+    {
+     "hour": 14,
+     "irradiance_wm2": 320,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 33
+    },
+    {
+     "hour": 15,
+     "irradiance_wm2": 203,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 33
+    },
+    {
+     "hour": 16,
+     "irradiance_wm2": 161,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 33
+    },
+    {
+     "hour": 17,
+     "irradiance_wm2": 60,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 31
+    },
+    {
+     "hour": 18,
+     "irradiance_wm2": 1,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 24
+    },
+    {
+     "hour": 19,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 15
+    },
+    {
+     "hour": 20,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 84,
+     "rain_chance_percent": 10
+    },
+    {
+     "hour": 21,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 99,
+     "rain_chance_percent": 13
+    },
+    {
+     "hour": 22,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 19
+    },
+    {
+     "hour": 23,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 99,
+     "rain_chance_percent": 24
+    }
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "label": "Amanhã",
+   "condition": "rainy",
+   "condition_label": "Chuvoso",
+   "sun_percent": 47,
+   "cloud_cover_percent": 98,
+   "sky": {
+    "code": "rain",
+    "label": "Chuvoso",
+    "text": "Chuva: chega menos sol e os painéis devem gerar cerca de 47% do máximo.",
+    "sun_percent": 47
+   },
+   "rain_chance_percent": 77,
+   "rain_mm": 5.4,
+   "sunrise": "04:59",
+   "sunset": "18:21",
+   "irradiation_kwh_m2": 3.81,
+   "clear_day_irradiation_kwh_m2": 8.04,
+   "hourly": [
+    {
+     "hour": 0,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 88,
+     "rain_chance_percent": 25
+    },
+    {
+     "hour": 1,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 94,
+     "rain_chance_percent": 24
+    },
+    {
+     "hour": 2,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 92,
+     "rain_chance_percent": 25
+    },
+    {
+     "hour": 3,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 94,
+     "rain_chance_percent": 29
+    },
+    {
+     "hour": 4,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 96,
+     "rain_chance_percent": 34
+    },
+    {
+     "hour": 5,
+     "irradiance_wm2": 49,
+     "cloud_cover_percent": 92,
+     "rain_chance_percent": 39
+    },
+    {
+     "hour": 6,
+     "irradiance_wm2": 197,
+     "cloud_cover_percent": 99,
+     "rain_chance_percent": 45
+    },
+    {
+     "hour": 7,
+     "irradiance_wm2": 254,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 51
+    },
+    {
+     "hour": 8,
+     "irradiance_wm2": 284,
+     "cloud_cover_percent": 85,
+     "rain_chance_percent": 57
+    },
+    {
+     "hour": 9,
+     "irradiance_wm2": 532,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 64
+    },
+    {
+     "hour": 10,
+     "irradiance_wm2": 427,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 71
+    },
+    {
+     "hour": 11,
+     "irradiance_wm2": 462,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 76
+    },
+    {
+     "hour": 12,
+     "irradiance_wm2": 388,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 77
+    },
+    {
+     "hour": 13,
+     "irradiance_wm2": 479,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 77
+    },
+    {
+     "hour": 14,
+     "irradiance_wm2": 313,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 76
+    },
+    {
+     "hour": 15,
+     "irradiance_wm2": 261,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 76
+    },
+    {
+     "hour": 16,
+     "irradiance_wm2": 122,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 76
+    },
+    {
+     "hour": 17,
+     "irradiance_wm2": 41,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 75
+    },
+    {
+     "hour": 18,
+     "irradiance_wm2": 2,
+     "cloud_cover_percent": 99,
+     "rain_chance_percent": 74
+    },
+    {
+     "hour": 19,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 73
+    },
+    {
+     "hour": 20,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 71
+    },
+    {
+     "hour": 21,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 99,
+     "rain_chance_percent": 70
+    },
+    {
+     "hour": 22,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 68
+    },
+    {
+     "hour": 23,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 65
+    }
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "label": "Depois de amanhã",
+   "condition": "rainy",
+   "condition_label": "Chuvoso",
+   "sun_percent": 57,
+   "cloud_cover_percent": 97,
+   "sky": {
+    "code": "rain",
+    "label": "Chuvoso",
+    "text": "Chuva prevista, mas com sol entre as pancadas: os painéis devem gerar um pouco menos que num céu aberto.",
+    "sun_percent": 57
+   },
+   "rain_chance_percent": 100,
+   "rain_mm": 48.9,
+   "sunrise": "04:59",
+   "sunset": "18:22",
+   "irradiation_kwh_m2": 4.55,
+   "clear_day_irradiation_kwh_m2": 8.05,
+   "hourly": [
+    {
+     "hour": 0,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 60
+    },
+    {
+     "hour": 1,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 54
+    },
+    {
+     "hour": 2,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 98,
+     "rain_chance_percent": 49
+    },
+    {
+     "hour": 3,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 98,
+     "rain_chance_percent": 45
+    },
+    {
+     "hour": 4,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 89,
+     "rain_chance_percent": 41
+    },
+    {
+     "hour": 5,
+     "irradiance_wm2": 36,
+     "cloud_cover_percent": 99,
+     "rain_chance_percent": 43
+    },
+    {
+     "hour": 6,
+     "irradiance_wm2": 142,
+     "cloud_cover_percent": 95,
+     "rain_chance_percent": 54
+    },
+    {
+     "hour": 7,
+     "irradiance_wm2": 210,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 69
+    },
+    {
+     "hour": 8,
+     "irradiance_wm2": 367,
+     "cloud_cover_percent": 85,
+     "rain_chance_percent": 82
+    },
+    {
+     "hour": 9,
+     "irradiance_wm2": 604,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 90
+    },
+    {
+     "hour": 10,
+     "irradiance_wm2": 686,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 95
+    },
+    {
+     "hour": 11,
+     "irradiance_wm2": 657,
+     "cloud_cover_percent": 86,
+     "rain_chance_percent": 98
+    },
+    {
+     "hour": 12,
+     "irradiance_wm2": 903,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 100
+    },
+    {
+     "hour": 13,
+     "irradiance_wm2": 332,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 100
+    },
+    {
+     "hour": 14,
+     "irradiance_wm2": 197,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 100
+    },
+    {
+     "hour": 15,
+     "irradiance_wm2": 269,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 100
+    },
+    {
+     "hour": 16,
+     "irradiance_wm2": 117,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 100
+    },
+    {
+     "hour": 17,
+     "irradiance_wm2": 29,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 100
+    },
+    {
+     "hour": 18,
+     "irradiance_wm2": 2,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 98
+    },
+    {
+     "hour": 19,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 96
+    },
+    {
+     "hour": 20,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 94
+    },
+    {
+     "hour": 21,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 93
+    },
+    {
+     "hour": 22,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 92
+    },
+    {
+     "hour": 23,
+     "irradiance_wm2": 0,
+     "cloud_cover_percent": 100,
+     "rain_chance_percent": 90
+    }
+   ]
+  }
+ ],
+ "inverters": [
+  {
+   "inverter_id": 1,
+   "name": "Inversor A",
+   "has_panels": true,
+   "panels_kwp": 3.68,
+   "panels_connection": "manual",
+   "panels_note": "Os painéis não estão alimentando este inversor agora: eles só ajudam quando você os passa para ele pela chave. A conta com sol vale se você ligar os painéis no inversor.",
+   "calibration": {
+    "calibrated": false,
+    "text": "Sem geração medida deste inversor nos últimos dias: usando um rendimento padrão dos painéis."
+   },
+   "expected_solar": [
+    {
+     "date": "2026-11-27",
+     "label": "Hoje",
+     "kwh": 14.2,
+     "percent_of_clear_day": 67,
+     "clear_day_kwh": 21.2,
+     "remaining_kwh": 5.1,
+     "hourly_w": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      87,
+      377,
+      898,
+      1396,
+      1648,
+      2000,
+      2113,
+      2061,
+      1458,
+      922,
+      587,
+      468,
+      187,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "date": "2026-11-28",
+     "label": "Amanhã",
+     "kwh": 10.3,
+     "percent_of_clear_day": 49,
+     "clear_day_kwh": 21.2,
+     "remaining_kwh": null,
+     "hourly_w": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      106,
+      406,
+      641,
+      767,
+      1392,
+      1164,
+      1287,
+      1089,
+      1359,
+      891,
+      744,
+      348,
+      119,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "date": "2026-11-29",
+     "label": "Depois de amanhã",
+     "kwh": 12.4,
+     "percent_of_clear_day": 59,
+     "clear_day_kwh": 21.2,
+     "remaining_kwh": null,
+     "hourly_w": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      95,
+      350,
+      572,
+      974,
+      1571,
+      1842,
+      1802,
+      2547,
+      939,
+      552,
+      770,
+      333,
+      81,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "typical_consumption_kwh_day": 14.5,
+   "history_days": 14,
+   "outage": {
+    "available": true,
+    "message": null,
+    "grid_down_now": false,
+    "scenario": "Se a rede cair agora",
+    "battery_percent": 83,
+    "basis": "typical",
+    "load_w": 666,
+    "runtime_hours_no_sun": 10.8,
+    "runtime_hours_no_sun_typical": 10.8,
+    "runtime_hours_no_sun_current_load": 13.8,
+    "runtime_no_sun_label": "10 h 48 min",
+    "runtime_no_sun_beyond_horizon": false,
+    "runtime_hours_with_forecast": 33.4,
+    "battery_empty_at": "2026-11-28T21:42:10-03:00",
+    "battery_empty_at_label": "21:42 de amanhã",
+    "holds_until_sun": false,
+    "sun_covers_load_at_label": "agora",
+    "deficit_kwh_24h": 0,
+    "deficit_kwh_48h": 5,
+    "deficit_kwh_24h_no_sun": 7.3,
+    "deficit_kwh_48h_no_sun": 21.9,
+    "generator": {
+     "level": "prepare",
+     "level_label": "Vale deixar preparado",
+     "min_power_w": 1500,
+     "typical_peak_w": 920,
+     "text": "Vale deixar um gerador preparado: se a rede cair agora, a bateria do Inversor A aguenta o primeiro dia, mas faltariam cerca de 5,0 kWh de energia nas próximas 48 h, mesmo contando com o sol previsto (se você ligar os painéis no inversor). Um gerador de pelo menos 1.500 W atende o consumo normal da casa."
+    },
+    "reduce_to_w": null,
+    "depends_on_panels": true,
+    "panels_note": "Para usar o sol durante uma queda de rede é preciso passar os painéis para este inversor pela chave. A conta com sol vale se você ligar os painéis no inversor.",
+    "basis_text": "Com base no consumo médio deste inversor por horário (14 dias de histórico), bateria em 83% agora, nos painéis cadastrados deste inversor e na previsão de sol do Open-Meteo."
+   },
+   "advisories": [
+    {
+     "code": "low_generation_tomorrow",
+     "severity": "info",
+     "title": "Amanhã com pouco sol",
+     "text": "Amanhã deve ser chuvoso: os painéis do Inversor A devem gerar cerca de 49% de um dia de sol (~10 kWh), se você ligar os painéis no inversor."
+    },
+    {
+     "code": "outage_outlook",
+     "severity": "info",
+     "title": "Se a rede cair: Inversor A",
+     "text": "Se a rede cair agora, a bateria do Inversor A dura cerca de 11 h com o consumo normal da casa (~670 W), até ~23:04. Com o tempo chuvoso de amanhã ela não recarrega bem. Vale deixar um gerador preparado. A conta com sol vale se você ligar os painéis no inversor."
+    }
+   ]
+  },
+  {
+   "inverter_id": 2,
+   "name": "Inversor B",
+   "has_panels": true,
+   "panels_kwp": 3.68,
+   "panels_connection": "manual",
+   "panels_note": "Os painéis não estão alimentando este inversor agora: eles só ajudam quando você os passa para ele pela chave. A conta com sol vale se você ligar os painéis no inversor.",
+   "calibration": {
+    "calibrated": false,
+    "text": "Sem geração medida deste inversor nos últimos dias: usando um rendimento padrão dos painéis."
+   },
+   "expected_solar": [
+    {
+     "date": "2026-11-27",
+     "label": "Hoje",
+     "kwh": 14.2,
+     "percent_of_clear_day": 67,
+     "clear_day_kwh": 21.2,
+     "remaining_kwh": 5.1,
+     "hourly_w": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      87,
+      377,
+      898,
+      1396,
+      1648,
+      2000,
+      2113,
+      2061,
+      1458,
+      922,
+      587,
+      468,
+      187,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "date": "2026-11-28",
+     "label": "Amanhã",
+     "kwh": 10.3,
+     "percent_of_clear_day": 49,
+     "clear_day_kwh": 21.2,
+     "remaining_kwh": null,
+     "hourly_w": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      106,
+      406,
+      641,
+      767,
+      1392,
+      1164,
+      1287,
+      1089,
+      1359,
+      891,
+      744,
+      348,
+      119,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "date": "2026-11-29",
+     "label": "Depois de amanhã",
+     "kwh": 12.4,
+     "percent_of_clear_day": 59,
+     "clear_day_kwh": 21.2,
+     "remaining_kwh": null,
+     "hourly_w": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      95,
+      350,
+      572,
+      974,
+      1571,
+      1842,
+      1802,
+      2547,
+      939,
+      552,
+      770,
+      333,
+      81,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "typical_consumption_kwh_day": 6.2,
+   "history_days": 14,
+   "outage": {
+    "available": true,
+    "message": null,
+    "grid_down_now": false,
+    "scenario": "Se a rede cair agora",
+    "battery_percent": 100,
+    "basis": "typical",
+    "load_w": 243,
+    "runtime_hours_no_sun": 30.1,
+    "runtime_hours_no_sun_typical": 30.1,
+    "runtime_hours_no_sun_current_load": null,
+    "runtime_no_sun_label": "30 h 8 min",
+    "runtime_no_sun_beyond_horizon": false,
+    "runtime_hours_with_forecast": null,
+    "battery_empty_at": null,
+    "battery_empty_at_label": "aguenta com o sol previsto",
+    "holds_until_sun": true,
+    "sun_covers_load_at_label": "agora",
+    "deficit_kwh_24h": 0,
+    "deficit_kwh_48h": 0,
+    "deficit_kwh_24h_no_sun": 0,
+    "deficit_kwh_48h_no_sun": 5.1,
+    "generator": {
+     "level": "none",
+     "level_label": "Não precisa",
+     "min_power_w": 1500,
+     "typical_peak_w": 780,
+     "text": "Não precisa de gerador por enquanto: se a rede cair agora, a bateria do Inversor B e o sol previsto cobrem os próximos 2 dias (se você ligar os painéis no inversor)."
+    },
+    "reduce_to_w": null,
+    "depends_on_panels": true,
+    "panels_note": "Para usar o sol durante uma queda de rede é preciso passar os painéis para este inversor pela chave. A conta com sol vale se você ligar os painéis no inversor.",
+    "basis_text": "Com base no consumo médio deste inversor por horário (14 dias de histórico), bateria em 100% agora, nos painéis cadastrados deste inversor e na previsão de sol do Open-Meteo."
+   },
+   "advisories": [
+    {
+     "code": "low_generation_tomorrow",
+     "severity": "info",
+     "title": "Amanhã com pouco sol",
+     "text": "Amanhã deve ser chuvoso: os painéis do Inversor B devem gerar cerca de 49% de um dia de sol (~10 kWh), se você ligar os painéis no inversor."
+    },
+    {
+     "code": "outage_outlook",
+     "severity": "info",
+     "title": "Se a rede cair: Inversor B",
+     "text": "Se a rede cair agora, a bateria do Inversor B dura cerca de 30 h com o consumo normal da casa (~240 W), até ~18:24 de amanhã. O sol previsto recarrega a bateria: não precisa de gerador. A conta com sol vale se você ligar os painéis no inversor."
+    }
+   ]
+  }
+ ],
+ "advisories": [
+  {
+   "code": "weak_sun_tomorrow",
+   "severity": "info",
+   "title": "Amanhã: chuvoso",
+   "text": "Amanhã deve ser chuvoso: só chegam cerca de 47% do sol de um dia limpo."
+  }
+ ]
+}

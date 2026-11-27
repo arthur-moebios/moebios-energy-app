@@ -1,0 +1,90 @@
+{
+ "status": "ok",
+ "message": null,
+ "generated_at": "2026-11-27T11:28:00-03:00",
+ "summary": {
+  "level": "ok",
+  "title": "Tudo certo",
+  "text": "Rede presente. Inversor A com bateria em 77%; Inversor B com bateria em 100%.",
+  "inverter_id": null
+ },
+ "forecast": {
+  "available": true,
+  "stale": false,
+  "message": "Previsão de sol atualizada às 12:16."
+ },
+ "inverters": [
+  {
+   "inverter_id": 1,
+   "name": "Inversor A",
+   "state": {
+    "online": true,
+    "data_age_seconds": 1,
+    "last_reading_at": "2026-11-27T11:27:59-03:00",
+    "grid": "present",
+    "grid_since": "2026-11-27T02:44:43-03:00",
+    "grid_since_label": "desde as 02:44",
+    "house_on": "grid",
+    "has_battery": true,
+    "battery_percent": 77,
+    "load_w": 2125,
+    "solar_w": 0
+   },
+   "outage_now": null,
+   "cards": [
+    {
+     "code": "high_load",
+     "severity": "info",
+     "icon": "house",
+     "title": "Consumo acima do normal: Inversor A",
+     "text": "O consumo do Inversor A está em cerca de 2.130 W, bem acima do normal para este horário (cerca de 630 W). Pode haver um aparelho de alto consumo ligado, como chuveiro, forno ou ar-condicionado.",
+     "since": null
+    },
+    {
+     "code": "low_sun_tomorrow",
+     "severity": "info",
+     "icon": "sun",
+     "title": "Amanhã com pouco sol",
+     "text": "Amanhã deve ser chuvoso: os painéis do Inversor A devem gerar cerca de 49% de um dia de sol (~10 kWh), se você ligar os painéis no inversor.",
+     "since": null
+    }
+   ]
+  },
+  {
+   "inverter_id": 2,
+   "name": "Inversor B",
+   "state": {
+    "online": true,
+    "data_age_seconds": 1,
+    "last_reading_at": "2026-11-27T11:27:59-03:00",
+    "grid": "present",
+    "grid_since": "2026-11-27T02:44:40-03:00",
+    "grid_since_label": "desde as 02:44",
+    "house_on": "grid",
+    "has_battery": true,
+    "battery_percent": 100,
+    "load_w": 50,
+    "solar_w": 0
+   },
+   "outage_now": null,
+   "cards": [
+    {
+     "code": "all_ok",
+     "severity": "info",
+     "icon": "ok",
+     "title": "Tudo certo",
+     "text": "Tudo certo: rede presente e bateria em 100%.",
+     "since": null
+    },
+    {
+     "code": "low_sun_tomorrow",
+     "severity": "info",
+     "icon": "sun",
+     "title": "Amanhã com pouco sol",
+     "text": "Amanhã deve ser chuvoso: os painéis do Inversor B devem gerar cerca de 49% de um dia de sol (~10 kWh), se você ligar os painéis no inversor.",
+     "since": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "status": "unavailable",
+ "message": "Não foi possível buscar a previsão do tempo agora. Tente de novo em alguns minutos.",
+ "generated_at": "2026-11-27T12:16:40-03:00",
+ "stale": false,
+ "source": null,
+ "location": null,
+ "now": null,
+ "days": [],
+ "inverters": [],
+ "advisories": []
+}

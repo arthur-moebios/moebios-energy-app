@@ -1,0 +1,12 @@
+{
+ "status": "no_location",
+ "message": "Esta planta ainda não tem localização cadastrada. Informe a cidade ou o local da planta em Sistema › localização da planta para ver a previsão de sol.",
+ "generated_at": "2026-11-27T12:16:40-03:00",
+ "stale": false,
+ "source": null,
+ "location": null,
+ "now": null,
+ "days": [],
+ "inverters": [],
+ "advisories": []
+}

@@ -1,0 +1,17 @@
+{
+ "status": "no_inverters",
+ "message": "Esta planta não tem inversor com bateria para acompanhar.",
+ "generated_at": "2026-11-27T12:19:41-03:00",
+ "summary": {
+  "level": "ok",
+  "title": "Tudo certo",
+  "text": "Esta planta não tem inversor com bateria para acompanhar.",
+  "inverter_id": null
+ },
+ "forecast": {
+  "available": false,
+  "stale": false,
+  "message": null
+ },
+ "inverters": []
+}

@@ -11,6 +11,7 @@ import 'package:moebios_mobile/features/dashboard/battery_cycle_card.dart';
 import 'package:moebios_mobile/features/dashboard/battery_cycle_models.dart';
 import 'package:moebios_mobile/features/reports/reports_screen.dart';
 
+import 'day_timeline_overrides.dart';
 import 'support.dart';
 
 /// Contract of `GET /plants/{plant}/reports/battery-cycle`, one inverter per
@@ -743,6 +744,7 @@ void main() {
     final queries = <ReportQuery>[];
 
     List<Override> overrides({ReportsLaunch? launch}) => [
+      ...dayTimelineStandIn(),
       selectedPlantProvider.overrideWith(() => FixedPlant(1)),
       dashboardProvider(1)
           .overrideWith((ref) async => fixture('hybrid_dashboard.json')),
@@ -801,7 +803,8 @@ void main() {
         app(const ReportsScreen(), overrides: overrides()),
       );
       await tester.pumpAndSettle();
-      expect(queries.last.dateMode, 'day');
+      // Relatórios opens on Meu dia, which does not read the energy report.
+      expect(queries, isEmpty);
 
       ProviderScope.containerOf(tester.element(find.byType(ReportsScreen)))
           .read(reportsLaunchProvider.notifier)

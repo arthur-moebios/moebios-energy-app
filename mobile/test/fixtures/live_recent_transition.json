@@ -1,0 +1,1099 @@
+{
+ "server_time": 1795714800,
+ "bucket_seconds": 30,
+ "minutes": 60,
+ "inverters": [
+  {
+   "id": 1,
+   "name": "Inversor A",
+   "points": [
+    {
+     "t": 1795711200,
+     "load_w": 423,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711260,
+     "load_w": 411,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711320,
+     "load_w": 362,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711380,
+     "load_w": 355,
+     "solar_w": 0,
+     "battery_w": -465,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711440,
+     "load_w": 284,
+     "solar_w": 0,
+     "battery_w": -518,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711500,
+     "load_w": 290,
+     "solar_w": 0,
+     "battery_w": -518,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711560,
+     "load_w": 766,
+     "solar_w": 0,
+     "battery_w": -519,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711620,
+     "load_w": 449,
+     "solar_w": 0,
+     "battery_w": -520,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711680,
+     "load_w": 433,
+     "solar_w": 0,
+     "battery_w": -521,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711740,
+     "load_w": 445,
+     "solar_w": 0,
+     "battery_w": -522,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711800,
+     "load_w": 424,
+     "solar_w": 0,
+     "battery_w": -82,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711860,
+     "load_w": 435,
+     "solar_w": 0,
+     "battery_w": -523,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711920,
+     "load_w": 436,
+     "solar_w": 0,
+     "battery_w": -524,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711980,
+     "load_w": 440,
+     "solar_w": 0,
+     "battery_w": -525,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712040,
+     "load_w": 443,
+     "solar_w": 0,
+     "battery_w": -527,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712100,
+     "load_w": 442,
+     "solar_w": 0,
+     "battery_w": -528,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712160,
+     "load_w": 445,
+     "solar_w": 0,
+     "battery_w": -530,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712220,
+     "load_w": 430,
+     "solar_w": 0,
+     "battery_w": -532,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712280,
+     "load_w": 441,
+     "solar_w": 0,
+     "battery_w": -534,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712340,
+     "load_w": 493,
+     "solar_w": 0,
+     "battery_w": -537,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712400,
+     "load_w": 497,
+     "solar_w": 0,
+     "battery_w": -541,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712460,
+     "load_w": 493,
+     "solar_w": 0,
+     "battery_w": -547,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712520,
+     "load_w": 498,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712580,
+     "load_w": 495,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712640,
+     "load_w": 503,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712700,
+     "load_w": 535,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712760,
+     "load_w": 564,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712820,
+     "load_w": 579,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712880,
+     "load_w": 523,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712940,
+     "load_w": 426,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713000,
+     "load_w": 495,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713060,
+     "load_w": 494,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713120,
+     "load_w": 514,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713180,
+     "load_w": 500,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713240,
+     "load_w": 482,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713300,
+     "load_w": 420,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713360,
+     "load_w": 394,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713420,
+     "load_w": 392,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713480,
+     "load_w": 401,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713540,
+     "load_w": 392,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713600,
+     "load_w": 381,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713660,
+     "load_w": 385,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713720,
+     "load_w": 386,
+     "solar_w": 0,
+     "battery_w": 132,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713780,
+     "load_w": 439,
+     "solar_w": 0,
+     "battery_w": 477,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795713840,
+     "load_w": 401,
+     "solar_w": 0,
+     "battery_w": 426,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795713900,
+     "load_w": 403,
+     "solar_w": 0,
+     "battery_w": 430,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795713960,
+     "load_w": 402,
+     "solar_w": 0,
+     "battery_w": 424,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714020,
+     "load_w": 382,
+     "solar_w": 0,
+     "battery_w": 439,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714080,
+     "load_w": 400,
+     "solar_w": 0,
+     "battery_w": 433,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714140,
+     "load_w": 393,
+     "solar_w": 0,
+     "battery_w": 422,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714200,
+     "load_w": 400,
+     "solar_w": 0,
+     "battery_w": 434,
+     "battery_percent": 99,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714260,
+     "load_w": 400,
+     "solar_w": 0,
+     "battery_w": 426,
+     "battery_percent": 99,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714320,
+     "load_w": 609,
+     "solar_w": 0,
+     "battery_w": 672,
+     "battery_percent": 99,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714380,
+     "load_w": 625,
+     "solar_w": 0,
+     "battery_w": 676,
+     "battery_percent": 99,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714440,
+     "load_w": 622,
+     "solar_w": 0,
+     "battery_w": 670,
+     "battery_percent": 99,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714500,
+     "load_w": 615,
+     "solar_w": 0,
+     "battery_w": 668,
+     "battery_percent": 99,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714560,
+     "load_w": 617,
+     "solar_w": 0,
+     "battery_w": 662,
+     "battery_percent": 99,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714620,
+     "load_w": 631,
+     "solar_w": 0,
+     "battery_w": 656,
+     "battery_percent": 99,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714680,
+     "load_w": 537,
+     "solar_w": 0,
+     "battery_w": 581,
+     "battery_percent": 99,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714740,
+     "load_w": 469,
+     "solar_w": 0,
+     "battery_w": 506,
+     "battery_percent": 99,
+     "mode": "battery",
+     "grid": 0
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Inversor B",
+   "points": [
+    {
+     "t": 1795711200,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711260,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711320,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711380,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711440,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711500,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711560,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711620,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711680,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711740,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711800,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711860,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711920,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795711980,
+     "load_w": 79,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712040,
+     "load_w": 115,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712100,
+     "load_w": 114,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712160,
+     "load_w": 70,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712220,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712280,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712340,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712400,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712460,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712520,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712580,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712640,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -592,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712700,
+     "load_w": 6,
+     "solar_w": 0,
+     "battery_w": -598,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712760,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -592,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712820,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -577,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712880,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -570,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795712940,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -597,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713000,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -598,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713060,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -593,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713120,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -581,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713180,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -589,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713240,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -604,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713300,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -599,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713360,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -595,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713420,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -618,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713480,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -609,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713540,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": -608,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713600,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 99,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713660,
+     "load_w": 5,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713720,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 0,
+     "battery_percent": 100,
+     "mode": "grid",
+     "grid": 1
+    },
+    {
+     "t": 1795713780,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 2,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795713840,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 2,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795713900,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 2,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795713960,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 1,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714020,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 1,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714080,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 1,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714140,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 1,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714200,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 1,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714260,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 1,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714320,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 1,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714380,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 1,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714440,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 1,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714500,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 1,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714560,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 8,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714620,
+     "load_w": 4,
+     "solar_w": 0,
+     "battery_w": 1,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714680,
+     "load_w": 80,
+     "solar_w": 0,
+     "battery_w": 79,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    },
+    {
+     "t": 1795714740,
+     "load_w": 118,
+     "solar_w": 0,
+     "battery_w": 116,
+     "battery_percent": 100,
+     "mode": "battery",
+     "grid": 0
+    }
+   ]
+  }
+ ]
+}

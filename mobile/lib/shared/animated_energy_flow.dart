@@ -59,6 +59,9 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
     final batteryPower = parseNumber(inverter['battery_power']);
     final batteryDirection = flow['battery_direction']?.toString();
     final gridDirection = flow['grid_direction']?.toString();
+    // The inverter reports "idle" for the grid direction when the grid is
+    // gone, so the availability bit has to win: no grid is no grid.
+    final gridDown = flow['grid_available'] == false;
     final legs = <_FlowLeg>[
       _FlowLeg(
         name: 'solar',
@@ -68,8 +71,10 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
         name: 'grid',
         active:
             online &&
+            !gridDown &&
             (gridDirection == 'importing' || gridDirection == 'exporting'),
         reverse: gridDirection == 'exporting',
+        down: online && gridDown,
       ),
       _FlowLeg(
         name: 'battery',
@@ -97,17 +102,30 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
       'idle' => 'Em espera',
       _ => 'Fluxo não confirmado',
     };
-    final batteryLabel = soc != null
-        ? '${formatValue(soc, decimals: 0)}%${batteryEstimate['soc_is_estimate'] == true ? ' · estimativa' : ' · carga confirmada'}'
+    // The level alone when it is confirmed; the note only when it is not.
+    final (batteryLabel, batteryNote) = soc != null
+        ? (
+            '${formatValue(soc, decimals: 0)}%',
+            batteryEstimate['soc_is_estimate'] == true ? 'estimativa' : null,
+          )
         : socCandidate != null
-        ? '${formatValue(socCandidate, decimals: 0)}% · em validação'
-        : directionLabel;
-    final gridLabel = switch (gridDirection) {
-      'importing' => 'Rede alimentando',
-      'exporting' => 'Energia exportada',
-      'idle' => 'Rede em espera',
-      _ => flow['grid_available'] == true ? 'Rede disponível' : 'Sem leitura',
-    };
+        ? ('${formatValue(socCandidate, decimals: 0)}%', 'em validação')
+        : (directionLabel, null);
+    final gridLabel = gridDown
+        ? 'Sem rede'
+        : switch (gridDirection) {
+            'importing' => 'Rede alimentando',
+            'exporting' => 'Energia exportada',
+            'idle' => 'Rede em espera',
+            _ =>
+              flow['grid_available'] == true
+                  ? 'Rede disponível'
+                  : 'Sem leitura',
+          };
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final noGridColor = dark
+        ? const Color(0xFFFF8A80)
+        : const Color(0xFFB3261E);
     final model = inverter['model']?.toString() ?? '';
     final normalizedModel = model.toLowerCase();
     final image = normalizedModel.contains('growatt')
@@ -122,6 +140,9 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
     return Semantics(
       label:
           'Fluxo de energia do inversor ${inverter['nickname'] ?? inverter['name'] ?? ''}',
+      value:
+          'Rede: $gridLabel. Bateria: $batteryLabel'
+          '${batteryNote == null ? '' : ', $batteryNote'}.',
       child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -129,148 +150,191 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
         ),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         child: LayoutBuilder(
-          builder: (context, constraints) => SizedBox(
-            height: 194,
-            child: Stack(
-              clipBehavior: Clip.hardEdge,
-              children: [
-                Positioned.fill(
-                  child: AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, child) => CustomPaint(
-                      painter: _EnergyFlowPainter(
-                        progress: animationsDisabled ? 0 : _controller.value,
-                        legs: legs,
+          builder: (context, constraints) {
+            // On a narrow phone the four corners shrink so they never run
+            // into the inverter in the middle.
+            final side = ((constraints.maxWidth - 100 - 8) / 2).clamp(
+              60.0,
+              104.0,
+            );
+            // The bottom corners keep their place whatever the battery
+            // caption needs: a longer caption grows the box downwards, so
+            // "Bateria" and "Casa" stay on the same line.
+            final captionStyle = Theme.of(context).textTheme.labelSmall;
+            double textHeight(String text) {
+              final painter = TextPainter(
+                text: TextSpan(text: text, style: captionStyle),
+                maxLines: 2,
+                textDirection: TextDirection.ltr,
+                textScaler: MediaQuery.textScalerOf(context),
+              )..layout(maxWidth: side);
+              final height = painter.height;
+              painter.dispose();
+              return height;
+            }
+
+            final line = textHeight('A');
+            final extra =
+                (textHeight(batteryLabel) +
+                        (batteryNote == null ? 0 : textHeight(batteryNote)) -
+                        line)
+                    .clamp(0.0, 40.0);
+            const baseHeight = 194.0;
+            final bottomTop = baseHeight - (2 * line + 42);
+            return SizedBox(
+              height: baseHeight + extra,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) => CustomPaint(
+                        painter: _EnergyFlowPainter(
+                          progress: animationsDisabled ? 0 : _controller.value,
+                          legs: legs,
+                          side: side,
+                          baseHeight: baseHeight,
+                          downColor: noGridColor,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  width: 104,
-                  child: _FlowEndpoint(
-                    title: 'SOLAR',
-                    value: pvPower == null
-                        ? 'Sem leitura'
-                        : formatPower(pvPower),
-                    icon: Icons.wb_sunny_outlined,
-                    color: AppTheme.orange,
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    width: side,
+                    child: _FlowEndpoint(
+                      title: 'SOLAR',
+                      value: pvPower == null
+                          ? 'Sem leitura'
+                          : formatPower(pvPower),
+                      icon: Icons.wb_sunny_outlined,
+                      color: AppTheme.orange,
+                    ),
                   ),
-                ),
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  width: 104,
-                  child: _FlowEndpoint(
-                    title: 'REDE',
-                    value: gridLabel,
-                    icon: Icons.electrical_services_outlined,
-                    color: const Color(0xFF536C78),
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    width: side,
+                    child: _FlowEndpoint(
+                      title: 'REDE',
+                      value: gridLabel,
+                      icon: gridDown
+                          ? Icons.power_off_outlined
+                          : Icons.electrical_services_outlined,
+                      color: gridDown ? noGridColor : const Color(0xFF536C78),
+                    ),
                   ),
-                ),
-                Positioned(
-                  left: 0,
-                  bottom: 0,
-                  width: 104,
-                  child: _FlowEndpoint(
-                    title: 'BATERIA',
-                    value: batteryLabel,
-                    icon: Icons.battery_full_rounded,
-                    color: batteryDirection == 'discharging'
-                        ? const Color(0xFFB42318)
-                        : AppTheme.green,
+                  Positioned(
+                    left: 0,
+                    top: bottomTop,
+                    width: side,
+                    child: _FlowEndpoint(
+                      title: 'BATERIA',
+                      value: batteryLabel,
+                      note: batteryNote,
+                      icon: Icons.battery_full_rounded,
+                      color: batteryDirection == 'discharging'
+                          ? const Color(0xFFB42318)
+                          : AppTheme.green,
+                    ),
                   ),
-                ),
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  width: 104,
-                  child: _FlowEndpoint(
-                    title: 'CASA',
-                    value: outputPower == null
-                        ? 'Sem leitura'
-                        : formatPower(outputPower),
-                    icon: Icons.home_outlined,
-                    color: AppTheme.green,
+                  Positioned(
+                    right: 0,
+                    top: bottomTop,
+                    width: side,
+                    child: _FlowEndpoint(
+                      title: 'CASA',
+                      value: outputPower == null
+                          ? 'Sem leitura'
+                          : formatPower(outputPower),
+                      icon: Icons.home_outlined,
+                      color: AppTheme.green,
+                    ),
                   ),
-                ),
-                Positioned(
-                  left: (constraints.maxWidth - 100) / 2,
-                  top: 45,
-                  width: 100,
-                  height: 105,
-                  child: AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, child) {
-                      final phase = animationsDisabled
-                          ? 0.0
-                          : _controller.value;
-                      final bob = math.sin(phase * math.pi * 2);
-                      return Transform.translate(
-                        offset: Offset(0, bob * (confirmedFlow ? 2.0 : 1.0)),
-                        child: Transform.scale(
-                          scale: 1 + (confirmedFlow ? bob.abs() * 0.012 : 0),
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(9, 5, 9, 6),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardTheme.color,
-                        borderRadius: BorderRadius.circular(17),
-                        border: Border.all(
-                          color: AppTheme.green.withValues(
-                            alpha: confirmedFlow ? 0.5 : 0.28,
+                  Positioned(
+                    left: (constraints.maxWidth - 100) / 2,
+                    top: 45,
+                    width: 100,
+                    height: 105,
+                    child: AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) {
+                        final phase = animationsDisabled
+                            ? 0.0
+                            : _controller.value;
+                        final bob = math.sin(phase * math.pi * 2);
+                        return Transform.translate(
+                          offset: Offset(0, bob * (confirmedFlow ? 2.0 : 1.0)),
+                          child: Transform.scale(
+                            scale: 1 + (confirmedFlow ? bob.abs() * 0.012 : 0),
+                            child: child,
                           ),
-                        ),
-                        boxShadow: confirmedFlow
-                            ? [
-                                BoxShadow(
-                                  color: AppTheme.green.withValues(alpha: 0.12),
-                                  blurRadius: 14,
-                                  spreadRadius: 1,
-                                ),
-                              ]
-                            : const [],
-                      ),
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: image == null
-                                ? const Icon(
-                                    Icons.electrical_services_rounded,
-                                    size: 48,
-                                    color: AppTheme.green,
-                                  )
-                                : Image.asset(
-                                    image,
-                                    fit: BoxFit.contain,
-                                    errorBuilder:
-                                        (context, error, stackTrace) =>
-                                            const Icon(
-                                              Icons.electrical_services_rounded,
-                                              size: 48,
-                                              color: AppTheme.green,
-                                            ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(9, 5, 9, 6),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardTheme.color,
+                          borderRadius: BorderRadius.circular(17),
+                          border: Border.all(
+                            color: AppTheme.green.withValues(
+                              alpha: confirmedFlow ? 0.5 : 0.28,
+                            ),
+                          ),
+                          boxShadow: confirmedFlow
+                              ? [
+                                  BoxShadow(
+                                    color: AppTheme.green.withValues(
+                                      alpha: 0.12,
+                                    ),
+                                    blurRadius: 14,
+                                    spreadRadius: 1,
                                   ),
-                          ),
-                          Text(
-                            model.isEmpty ? 'INVERSOR' : model,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                          ),
-                        ],
+                                ]
+                              : const [],
+                        ),
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: image == null
+                                  ? const Icon(
+                                      Icons.electrical_services_rounded,
+                                      size: 48,
+                                      color: AppTheme.green,
+                                    )
+                                  : Image.asset(
+                                      image,
+                                      fit: BoxFit.contain,
+                                      errorBuilder:
+                                          (
+                                            context,
+                                            error,
+                                            stackTrace,
+                                          ) => const Icon(
+                                            Icons.electrical_services_rounded,
+                                            size: 48,
+                                            color: AppTheme.green,
+                                          ),
+                                    ),
+                            ),
+                            Text(
+                              model.isEmpty ? 'INVERSOR' : model,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
@@ -283,12 +347,16 @@ class _FlowEndpoint extends StatelessWidget {
     required this.value,
     required this.icon,
     required this.color,
+    this.note,
   });
 
   final String title;
   final String value;
   final IconData icon;
   final Color color;
+
+  /// A smaller second line, when the value needs a caveat.
+  final String? note;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -316,12 +384,21 @@ class _FlowEndpoint extends StatelessWidget {
       const SizedBox(height: 4),
       Text(
         value,
-        maxLines: 1,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.labelSmall
             ?.copyWith(fontWeight: FontWeight.w700),
       ),
+      if (note != null)
+        Text(
+          note!,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
     ],
   );
 }
@@ -331,28 +408,47 @@ class _FlowLeg {
     required this.name,
     required this.active,
     this.reverse = false,
+    this.down = false,
   });
 
   final String name;
   final bool active;
   final bool reverse;
+
+  /// The source of this leg is gone (no grid): the line is dashed and faint.
+  final bool down;
 }
 
 class _EnergyFlowPainter extends CustomPainter {
-  const _EnergyFlowPainter({required this.progress, required this.legs});
+  const _EnergyFlowPainter({
+    required this.progress,
+    required this.legs,
+    required this.side,
+    required this.baseHeight,
+    required this.downColor,
+  });
 
   final double progress;
   final List<_FlowLeg> legs;
 
+  /// Width of each corner; the lines start under the middle of it.
+  final double side;
+
+  /// Height the four corners are laid out in (the box can be taller when the
+  /// battery caption needs more lines).
+  final double baseHeight;
+  final Color downColor;
+
   @override
   void paint(Canvas canvas, Size size) {
     final centerX = size.width / 2;
+    final edge = side / 2 - 4;
     final points = <String, (Offset, Offset)>{
-      'solar': (const Offset(48, 42), Offset(centerX - 44, 70)),
-      'grid': (Offset(size.width - 48, 42), Offset(centerX + 44, 70)),
-      'battery': (Offset(48, size.height - 42), Offset(centerX - 44, 124)),
+      'solar': (Offset(edge, 42), Offset(centerX - 44, 70)),
+      'grid': (Offset(size.width - edge, 42), Offset(centerX + 44, 70)),
+      'battery': (Offset(edge, baseHeight - 42), Offset(centerX - 44, 124)),
       'load': (
-        Offset(size.width - 48, size.height - 42),
+        Offset(size.width - edge, baseHeight - 42),
         Offset(centerX + 44, 124),
       ),
     };
@@ -371,6 +467,10 @@ class _EnergyFlowPainter extends CustomPainter {
           pair.$2.dy,
         );
       final color = _colorFor(leg.name);
+      if (leg.down) {
+        _paintDashed(canvas, path, downColor.withValues(alpha: 0.5));
+        continue;
+      }
       canvas.drawPath(
         path,
         Paint()
@@ -399,6 +499,23 @@ class _EnergyFlowPainter extends CustomPainter {
     }
   }
 
+  /// A line of short dashes: the way a source that is gone is drawn.
+  void _paintDashed(Canvas canvas, Path path, Color color) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final end = math.min(distance + 5, metric.length);
+        canvas.drawPath(metric.extractPath(distance, end), paint);
+        distance += 11;
+      }
+    }
+  }
+
   Color _colorFor(String name) => switch (name) {
     'solar' => AppTheme.orange,
     'grid' => const Color(0xFF536C78),
@@ -411,5 +528,9 @@ class _EnergyFlowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _EnergyFlowPainter oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.legs != legs;
+      oldDelegate.progress != progress ||
+      oldDelegate.legs != legs ||
+      oldDelegate.side != side ||
+      oldDelegate.baseHeight != baseHeight ||
+      oldDelegate.downColor != downColor;
 }

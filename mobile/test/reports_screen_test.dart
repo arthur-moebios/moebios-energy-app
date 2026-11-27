@@ -4,6 +4,7 @@ import 'package:moebios_mobile/core/network/report_query.dart';
 import 'package:moebios_mobile/core/providers.dart';
 import 'package:moebios_mobile/features/reports/reports_screen.dart';
 
+import 'day_timeline_overrides.dart';
 import 'support.dart';
 
 void main() {
@@ -59,6 +60,7 @@ void main() {
         app(
           const ReportsScreen(),
           overrides: [
+            ...dayTimelineStandIn(),
             selectedPlantProvider.overrideWith(() => FixedPlant(1)),
             dashboardProvider(1)
                 .overrideWith((ref) async => fixture('hybrid_dashboard.json')),
@@ -130,6 +132,7 @@ void main() {
         app(
           const ReportsScreen(),
           overrides: [
+            ...dayTimelineStandIn(),
             selectedPlantProvider.overrideWith(() => FixedPlant(1)),
             dashboardProvider(1).overrideWith((ref) async => data),
             energyReportProvider.overrideWith(
@@ -154,6 +157,8 @@ void main() {
         'growatt_report.json',
       )['generation_only_devices'];
       await pump(tester, report: report);
+      await tester.tap(find.text('Planejamento'));
+      await tester.pumpAndSettle();
 
       expect(find.text('Geração medida pelo inversor on-grid'), findsOneWidget);
     });

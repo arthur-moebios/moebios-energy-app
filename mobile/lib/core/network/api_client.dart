@@ -73,6 +73,55 @@ class ApiClient {
     queryParameters: {'date': ?date},
   );
 
+  /// Last [minutes] of each inverter in 30 s buckets (load, sun, battery and
+  /// grid), for the live "Última hora" chart.
+  Future<JsonMap> liveRecent(int plantId, {int minutes = 60}) => _get(
+    '/plants/$plantId/live/recent',
+    queryParameters: {'minutes': minutes},
+  );
+
+  /// Plain-language advisories of the moment (grid down, reduce consumption,
+  /// generator, weak sun tomorrow), per inverter.
+  Future<JsonMap> advisories(int plantId) =>
+      _get('/plants/$plantId/advisories');
+
+  /// Grid outages of the last [days] days, per inverter.
+  Future<JsonMap> gridOutages(int plantId, {int days = 30}) => _get(
+    '/plants/$plantId/reports/grid-outages',
+    queryParameters: {'days': days},
+  );
+
+  /// "Meu dia": the 24 hours of one local day per inverter (where the energy
+  /// came from, consumption curve, grid and sun). Without [date], today.
+  Future<JsonMap> dayTimeline(int plantId, {String? date, int? inverterId}) =>
+      _get(
+        '/plants/$plantId/reports/day-timeline',
+        queryParameters: {'date': ?date, 'inverter_id': ?inverterId},
+      );
+
+  /// Sun forecast for the next days and what it means for each inverter.
+  Future<JsonMap> solarOutlook(int plantId) =>
+      _get('/plants/$plantId/reports/solar-outlook');
+
+  /// Battery tab in charts: gauge, projection if the grid fails now, recent
+  /// charge curve and outages, per inverter.
+  Future<JsonMap> batteryView(int plantId) =>
+      _get('/plants/$plantId/reports/battery-view');
+
+  /// "E se…": simulates a scenario (more panels, more batteries, another mode,
+  /// an outage) against the way the system runs today. [params] are the query
+  /// parameters of the endpoint; null values are left out.
+  Future<JsonMap> whatIf(
+    int plantId, {
+    Map<String, Object?> params = const {},
+  }) => _get(
+    '/plants/$plantId/reports/what-if',
+    queryParameters: {
+      for (final entry in params.entries)
+        if (entry.value != null) entry.key: entry.value,
+    },
+  );
+
   Future<JsonMap> modes(
     int plantId,
     int inverterId, {

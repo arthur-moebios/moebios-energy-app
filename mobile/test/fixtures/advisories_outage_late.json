@@ -1,0 +1,170 @@
+{
+ "status": "ok",
+ "message": null,
+ "generated_at": "2026-11-26T23:47:42-03:00",
+ "summary": {
+  "level": "urgent",
+  "title": "Rede fora: Inversor B",
+  "text": "Inversor B: A rede caiu às 14:22. No consumo de agora (4 W) a bateria dura mais de 36 h. Há aviso também em outro inversor.",
+  "inverter_id": 2
+ },
+ "forecast": {
+  "available": true,
+  "stale": false,
+  "message": "Previsão de sol atualizada às 12:16."
+ },
+ "inverters": [
+  {
+   "inverter_id": 1,
+   "name": "Inversor A",
+   "state": {
+    "online": true,
+    "data_age_seconds": 4,
+    "last_reading_at": "2026-11-26T23:47:38-03:00",
+    "grid": "absent",
+    "grid_since": "2026-11-26T14:22:37-03:00",
+    "grid_since_label": "desde as 14:22",
+    "house_on": "battery",
+    "has_battery": true,
+    "battery_percent": 32,
+    "load_w": 733,
+    "solar_w": 0
+   },
+   "outage_now": {
+    "started_at": "2026-11-26T14:22:37-03:00",
+    "started_label": "14:22",
+    "elapsed_label": "há 9 h 25 min",
+    "load_w": 694,
+    "load_basis": "current",
+    "battery_percent": 32,
+    "runtime_hours": 3.6,
+    "runtime_label": "3 h 40 min",
+    "runtime_beyond_horizon": false,
+    "ends_at": "2026-11-27T03:22:53-03:00",
+    "ends_at_label": "03:22 da madrugada",
+    "with_sun": {
+     "available": true,
+     "runtime_hours": 4.5,
+     "battery_empty_at": "2026-11-27T04:18:15-03:00",
+     "battery_empty_at_label": "04:18 da madrugada",
+     "holds_until_sun": false,
+     "sun_covers_load_at_label": "06:47 de amanhã",
+     "missing_kwh_24h": 0.9,
+     "missing_kwh_48h": 5,
+     "depends_on_panels": true,
+     "text": "Mesmo contando com o sol previsto (se você ligar os painéis no inversor), a bateria acaba às 04:18 da madrugada."
+    },
+    "reduce": [
+     {
+      "goal": "sunrise",
+      "target_w": 470,
+      "runtime_hours": 5.3,
+      "runtime_label": "5 h 20 min",
+      "until_at": "2026-11-27T05:05:21-03:00",
+      "until_label": "05:05 da madrugada",
+      "text": "Se baixar o consumo para cerca de 470 W, a bateria chega até o amanhecer (~04:59)."
+     }
+    ],
+    "generator": {
+     "level": "prepare",
+     "level_label": "Vale deixar preparado",
+     "min_power_w": 1500,
+     "text": "Vale deixar um gerador preparado: se a rede cair agora, a bateria do Inversor A aguenta o primeiro dia, mas faltariam cerca de 5,0 kWh de energia nas próximas 48 h, mesmo contando com o sol previsto (se você ligar os painéis no inversor). Um gerador de pelo menos 1.500 W atende o consumo normal da casa."
+    }
+   },
+   "cards": [
+    {
+     "code": "grid_down",
+     "severity": "info",
+     "icon": "grid",
+     "title": "Rede fora: Inversor A",
+     "text": "A rede caiu às 14:22. No consumo de agora (690 W) a bateria dura cerca de 3 h 40 min, até ~03:22 da madrugada.",
+     "since": "2026-11-26T14:22:37-03:00"
+    },
+    {
+     "code": "generator",
+     "severity": "warning",
+     "icon": "generator",
+     "title": "Gerador: Inversor A",
+     "text": "Vale deixar um gerador preparado: se a rede cair agora, a bateria do Inversor A aguenta o primeiro dia, mas faltariam cerca de 5,0 kWh de energia nas próximas 48 h, mesmo contando com o sol previsto (se você ligar os painéis no inversor). Um gerador de pelo menos 1.500 W atende o consumo normal da casa.",
+     "since": null
+    },
+    {
+     "code": "reduce_consumption",
+     "severity": "info",
+     "icon": "house",
+     "title": "Reduzir o consumo: Inversor A",
+     "text": "Se baixar o consumo para cerca de 470 W, a bateria chega até o amanhecer (~04:59). Chuveiro, forno e ar-condicionado costumam ser o que mais gasta.",
+     "since": null
+    }
+   ]
+  },
+  {
+   "inverter_id": 2,
+   "name": "Inversor B",
+   "state": {
+    "online": true,
+    "data_age_seconds": 3,
+    "last_reading_at": "2026-11-26T23:47:39-03:00",
+    "grid": "absent",
+    "grid_since": "2026-11-26T14:22:40-03:00",
+    "grid_since_label": "desde as 14:22",
+    "house_on": "battery",
+    "has_battery": true,
+    "battery_percent": 31,
+    "load_w": 4,
+    "solar_w": 0
+   },
+   "outage_now": {
+    "started_at": "2026-11-26T14:22:40-03:00",
+    "started_label": "14:22",
+    "elapsed_label": "há 9 h 25 min",
+    "load_w": 4,
+    "load_basis": "current",
+    "battery_percent": 31,
+    "runtime_hours": null,
+    "runtime_label": "mais de 36 h",
+    "runtime_beyond_horizon": true,
+    "ends_at": null,
+    "ends_at_label": null,
+    "with_sun": {
+     "available": true,
+     "runtime_hours": 2.2,
+     "battery_empty_at": "2026-11-27T01:59:00-03:00",
+     "battery_empty_at_label": "01:59 da madrugada",
+     "holds_until_sun": false,
+     "sun_covers_load_at_label": "05:57 da madrugada",
+     "missing_kwh_24h": 1.3,
+     "missing_kwh_48h": 1.5,
+     "depends_on_panels": true,
+     "text": "Mesmo contando com o sol previsto (se você ligar os painéis no inversor), a bateria acaba às 01:59 da madrugada."
+    },
+    "reduce": [],
+    "generator": {
+     "level": "recommended",
+     "level_label": "Recomendado",
+     "min_power_w": 1500,
+     "text": "Recomendado ter um gerador à mão: se a rede cair agora, a bateria do Inversor B acaba às 01:59 da madrugada e faltariam cerca de 1,3 kWh de energia nas próximas 24 h, mesmo contando com o sol previsto (se você ligar os painéis no inversor). Um gerador de pelo menos 1.500 W atende o consumo normal da casa."
+    }
+   },
+   "cards": [
+    {
+     "code": "grid_down",
+     "severity": "info",
+     "icon": "grid",
+     "title": "Rede fora: Inversor B",
+     "text": "A rede caiu às 14:22. No consumo de agora (4 W) a bateria dura mais de 36 h.",
+     "since": "2026-11-26T14:22:40-03:00"
+    },
+    {
+     "code": "generator",
+     "severity": "critical",
+     "icon": "generator",
+     "title": "Gerador: Inversor B",
+     "text": "Recomendado ter um gerador à mão: se a rede cair agora, a bateria do Inversor B acaba às 01:59 da madrugada e faltariam cerca de 1,3 kWh de energia nas próximas 24 h, mesmo contando com o sol previsto (se você ligar os painéis no inversor). Um gerador de pelo menos 1.500 W atende o consumo normal da casa.",
+     "since": null
+    }
+   ]
+  }
+ ]
+}

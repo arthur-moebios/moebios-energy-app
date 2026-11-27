@@ -8,20 +8,91 @@ import '../../shared/app_widgets.dart';
 import '../../shared/battery_forecast.dart';
 import '../../shared/energy_summary.dart';
 import '../../shared/formatters.dart';
+import '../advisor/advisor_banner.dart';
+import '../advisor/advisor_models.dart';
+import '../advisor/advisor_section.dart';
+import '../live/live_feed.dart';
+import '../live/live_sections.dart';
 import 'battery_cycle_card.dart';
 import 'on_grid_card.dart';
 
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  final _scroll = ScrollController();
+  final _advisoriesKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Takes the screen to "Avisos do momento". The block is far down and the
+  /// list builds only what is near, so it goes down until the block exists.
+  Future<void> _showAdvisories() async {
+    final animate = !MediaQuery.disableAnimationsOf(context);
+    var target = _advisoriesKey.currentContext;
+    for (var step = 0; step < 12 && target == null; step++) {
+      if (!_scroll.hasClients) {
+        return;
+      }
+      final position = _scroll.position;
+      if (position.pixels >= position.maxScrollExtent) {
+        break;
+      }
+      final next = (position.pixels + 800).clamp(0.0, position.maxScrollExtent);
+      if (animate) {
+        await _scroll.animateTo(
+          next,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      } else {
+        _scroll.jumpTo(next);
+      }
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) {
+        return;
+      }
+      target = _advisoriesKey.currentContext;
+    }
+    if (target != null && target.mounted) {
+      await Scrollable.ensureVisible(
+        target,
+        alignment: 0.0,
+        duration: animate ? const Duration(milliseconds: 300) : Duration.zero,
+        curve: Curves.easeInOut,
+      );
+      // The list measured what it had not built yet by estimate: one more,
+      // short, to land exactly.
+      await WidgetsBinding.instance.endOfFrame;
+      final settled = _advisoriesKey.currentContext;
+      if (mounted && settled != null && settled.mounted) {
+        await Scrollable.ensureVisible(
+          settled,
+          alignment: 0.0,
+          duration: Duration.zero,
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final plantId = ref.watch(selectedPlantProvider);
     if (plantId == null) {
       return const SizedBox.shrink();
     }
 
     final state = ref.watch(dashboardProvider(plantId));
+    // The last hour and the advisories follow the overview's own refresh.
+    final live = ref.watch(liveFeedProvider(plantId));
     return state.when(
       loading: () => const LoadingPanel(),
       error: (error, stackTrace) => Padding(
@@ -52,6 +123,7 @@ class DashboardScreen extends ConsumerWidget {
             return ref.refresh(dashboardProvider(plantId).future);
           },
           child: ListView(
+            controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             children: [
@@ -97,6 +169,8 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 20),
+              if (inverters.isNotEmpty && advisoryBannerShown(live.advisories))
+                _topBanner(live.advisories!),
               if (inverters.isNotEmpty)
                 BatteryCycleCard(
                   key: ValueKey('battery-cycle-$plantId'),
@@ -115,8 +189,15 @@ class DashboardScreen extends ConsumerWidget {
                     child: _InverterCard(
                       inverter: inverter,
                       serverTime: serverTime,
+                      live: live,
                     ),
                   ),
+                ),
+              if (inverters.isNotEmpty)
+                AdvisorSection(
+                  key: _advisoriesKey,
+                  advisories: live.advisories,
+                  summaryAbove: true,
                 ),
               if (generationDevices.isNotEmpty) ...[
                 const SizedBox(height: 8),
@@ -134,13 +215,29 @@ class DashboardScreen extends ConsumerWidget {
       },
     );
   }
+
+  /// The strip on the top for "atenção" and "urgente" advisories.
+  Widget _topBanner(Advisories advisories) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: AdvisorTopBanner(
+      advisories: advisories,
+      onTap: advisoryEntries(advisories).isNotEmpty ? _showAdvisories : null,
+    ),
+  );
 }
 
 class _InverterCard extends StatelessWidget {
-  const _InverterCard({required this.inverter, this.serverTime});
+  const _InverterCard({
+    required this.inverter,
+    required this.live,
+    this.serverTime,
+  });
 
   final Map<String, dynamic> inverter;
   final double? serverTime;
+
+  /// The last hour and the advisories of the plant.
+  final LiveBundle live;
 
   @override
   Widget build(BuildContext context) {
@@ -226,13 +323,11 @@ class _InverterCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            if (summary.live)
-              EnergySummaryBlock(summary: summary, runtime: runtime)
-            else
-              Text(
-                'A última leitura pode estar desatualizada.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
+            LiveSituationSection(
+              inverter: inverter,
+              bundle: live,
+              serverTime: serverTime,
+            ),
             if (inverter['timestamp'] != null) ...[
               const SizedBox(height: 5),
               Text(
@@ -244,6 +339,11 @@ class _InverterCard extends StatelessWidget {
             ],
             const SizedBox(height: 12),
             AnimatedEnergyFlow(inverter: inverter),
+            LiveChartSection(
+              inverter: inverter,
+              bundle: live,
+              serverTime: serverTime,
+            ),
             const SizedBox(height: 16),
             LayoutBuilder(
               builder: (context, constraints) {

@@ -56,13 +56,15 @@ void main() {
       await tester.pumpWidget(_screen(_hybridNow()));
       await tester.pump(const Duration(milliseconds: 100));
 
-      // Plain-language summary of each inverter, per inverter.
-      expect(find.text('COMO ESTÁ A ENERGIA'), findsNWidgets(2));
-      expect(find.text('Sua casa está usando a bateria.'), findsNWidgets(2));
-      expect(find.text('Bateria descarregando'), findsNWidgets(2));
+      // Plain-language sentence of each inverter, per inverter ("Ao vivo").
+      expect(find.text('AO VIVO · SEM REDE'), findsNWidgets(2));
       expect(
-        find.text('Energia saindo da bateria para a casa'),
-        findsNWidgets(2),
+        find.textContaining('Sem rede: a casa está na bateria (32%).'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Sem rede: a casa está na bateria (31%).'),
+        findsOneWidget,
       );
 
       // Autonomy: web wording, from the server's labels.
@@ -81,8 +83,13 @@ void main() {
       expect(find.text('Tensão da bateria'), findsNothing);
       expect(find.text('Corrente da bateria'), findsNothing);
       expect(find.text('Bateria'), findsNWidgets(2));
-      expect(find.text('32%'), findsOneWidget);
-      expect(find.text('31%'), findsOneWidget);
+      // The level shows in the flow and in the tile; the flow no longer adds
+      // "carga confirmada" to it, and says the grid is gone.
+      expect(find.text('32%'), findsNWidgets(2));
+      expect(find.text('31%'), findsNWidgets(2));
+      expect(find.textContaining('carga confirmada'), findsNothing);
+      expect(find.text('Sem rede'), findsNWidgets(2));
+      expect(find.text('Rede em espera'), findsNothing);
       expect(find.text('Descarregando'), findsNWidgets(2));
       expect(find.text('Rede elétrica'), findsNWidgets(2));
       expect(find.text('Sem energia'), findsNWidgets(2));
@@ -154,7 +161,11 @@ void main() {
     expect(find.text('Consumo 11,2 kWh · Carregou 0,7 kWh'), findsOneWidget);
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('battery-cycle-card'))).dy,
-      lessThan(tester.getTopLeft(find.text('COMO ESTÁ A ENERGIA').first).dy),
+      lessThan(
+        tester
+            .getTopLeft(find.byKey(const ValueKey('live-situation')).first)
+            .dy,
+      ),
     );
     expect(tester.takeException(), isNull);
   });
@@ -170,7 +181,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('battery-cycle-card')), findsNothing);
     expect(find.text('Bateria · ciclo de ontem'), findsNothing);
-    expect(find.text('Sua casa está usando a bateria.'), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('live-situation')), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 
