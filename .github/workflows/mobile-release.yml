@@ -188,7 +188,12 @@ jobs:
             exit 1
           fi
           "$apksigner" verify --verbose "$apk"
-          certificate="$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          certificate="$("$apksigner" verify --print-certs "$apk" | sed -n -E 's/^(Signer #1|V[0-9.]+ Signer:) certificate SHA-256 digest: ([0-9a-f]{64})$/\2/p' | sort -u)"
+          if [ "$(printf '%s\n' "$certificate" | grep -c .)" != "1" ]; then
+            echo "O APK precisa ter exatamente um certificado de assinatura." >&2
+            "$apksigner" verify --print-certs "$apk" | grep -E 'certificate (DN|SHA-256 digest)' >&2 || true
+            exit 1
+          fi
           if [ "$certificate" != "$ANDROID_SIGNING_CERT_SHA256" ]; then
             echo "O APK foi assinado com um certificado diferente do app já publicado; o Android recusaria a atualização." >&2
             echo "Certificado esperado: $ANDROID_SIGNING_CERT_SHA256" >&2
