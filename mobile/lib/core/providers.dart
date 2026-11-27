@@ -1,0 +1,246 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/alerts/alerts_screen.dart';
+import '../features/auth/login_screen.dart';
+import '../features/dashboard/dashboard_screen.dart';
+import '../features/reports/reports_screen.dart';
+import '../features/settings/settings_screen.dart';
+import '../features/shell/app_shell.dart';
+import '../features/system/system_screen.dart';
+import '../features/reports/modes/mode_models.dart';
+import '../features/reports/modes/mode_prefs.dart';
+import 'app_state.dart';
+import 'auth/auth_repository.dart';
+import 'notifications/push_notification_service.dart';
+import 'network/api_client.dart';
+import 'network/report_query.dart';
+
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => AuthRepository(),
+);
+
+final apiClientProvider = Provider<ApiClient>(
+  (ref) => ApiClient(ref.watch(authRepositoryProvider)),
+);
+
+final pushNotificationServiceProvider = Provider<PushNotificationService>((
+  ref,
+) {
+  final service = PushNotificationService(ref.watch(apiClientProvider));
+  unawaited(service.syncIfEnabled());
+  ref.onDispose(() => unawaited(service.dispose()));
+  return service;
+});
+
+final pushPreferenceStatusProvider = FutureProvider.autoDispose(
+  (ref) => ref.watch(pushNotificationServiceProvider).status(),
+);
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final authRepository = ref.read(authRepositoryProvider);
+  final router = GoRouter(
+    initialLocation: '/dashboard',
+    redirect: (context, state) async {
+      final session = await authRepository.restore();
+      final isLogin = state.matchedLocation == '/login';
+      if (session == null && !isLogin) {
+        return '/login';
+      }
+      if (session != null && isLogin) {
+        return '/dashboard';
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/dashboard',
+                builder: (context, state) => const DashboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/reports',
+                builder: (context, state) => const ReportsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/system',
+                builder: (context, state) => const SystemScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/alerts',
+                builder: (context, state) => const AlertsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/account',
+                builder: (context, state) => const SettingsScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+final bootstrapProvider = FutureProvider.autoDispose<AppBootstrap>((ref) async {
+  final api = ref.watch(apiClientProvider);
+  final responses = await Future.wait([api.me(), api.plants()]);
+  return AppBootstrap.fromResponses(responses[0], responses[1]);
+});
+
+final selectedPlantProvider = NotifierProvider<SelectedPlantNotifier, int?>(
+  SelectedPlantNotifier.new,
+);
+
+class SelectedPlantNotifier extends Notifier<int?> {
+  @override
+  int? build() => null;
+
+  void select(int? plantId) {
+    state = plantId;
+  }
+}
+
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);
+
+class ThemeModeNotifier extends Notifier<ThemeMode> {
+  @override
+  ThemeMode build() => ThemeMode.system;
+
+  void setMode(ThemeMode value) {
+    state = value;
+  }
+}
+
+final dashboardProvider = FutureProvider.autoDispose.family<JsonMap, int>(
+  (ref, plantId) => ref.watch(apiClientProvider).dashboard(plantId),
+);
+
+final diagramProvider = FutureProvider.autoDispose.family<JsonMap, int>(
+  (ref, plantId) => ref.watch(apiClientProvider).electricalDiagram(plantId),
+);
+
+final eventsProvider = FutureProvider.autoDispose.family<JsonMap, int>(
+  (ref, plantId) => ref.watch(apiClientProvider).events(plantId),
+);
+
+final energyReportProvider = FutureProvider.autoDispose
+    .family<JsonMap, ReportQuery>(
+      (ref, query) => ref.watch(apiClientProvider).energyReport(query),
+    );
+
+final inverterHistoryProvider = FutureProvider.autoDispose
+    .family<JsonMap, HistoryQuery>(
+      (ref, query) => ref
+          .watch(apiClientProvider)
+          .history(query.plantId, query.inverterId, query.period),
+    );
+
+final modesPrefsStoreProvider = Provider<ModesPrefsStore>(
+  (ref) => const SecureModesPrefsStore(),
+);
+
+final modesProvider = FutureProvider.autoDispose
+    .family<ModesReport, ModesQuery>((ref, query) async {
+      final json = await ref
+          .watch(apiClientProvider)
+          .modes(
+            query.plantId,
+            query.inverterId,
+            panels: query.panels,
+            moduleWp: query.moduleWp,
+          );
+      return ModesReport.fromJson(json);
+    });
+
+class ModesQuery {
+  const ModesQuery(this.plantId, this.inverterId, this.panels, this.moduleWp);
+
+  final int plantId;
+  final int inverterId;
+
+  /// 0 means the panel scenarios are off.
+  final int panels;
+  final int? moduleWp;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ModesQuery &&
+      other.plantId == plantId &&
+      other.inverterId == inverterId &&
+      other.panels == panels &&
+      other.moduleWp == moduleWp;
+
+  @override
+  int get hashCode => Object.hash(plantId, inverterId, panels, moduleWp);
+}
+
+final inverterSettingCommandsProvider = FutureProvider.autoDispose
+    .family<JsonMap, SettingCommandsQuery>(
+      (ref, query) => ref
+          .watch(apiClientProvider)
+          .inverterSettingCommands(query.plantId, query.inverterId),
+    );
+
+class SettingCommandsQuery {
+  const SettingCommandsQuery(this.plantId, this.inverterId);
+
+  final int plantId;
+  final int inverterId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SettingCommandsQuery &&
+      other.plantId == plantId &&
+      other.inverterId == inverterId;
+
+  @override
+  int get hashCode => Object.hash(plantId, inverterId);
+}
+
+class HistoryQuery {
+  const HistoryQuery(this.plantId, this.inverterId, this.period);
+
+  final int plantId;
+  final int inverterId;
+  final String period;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HistoryQuery &&
+      other.plantId == plantId &&
+      other.inverterId == inverterId &&
+      other.period == period;
+
+  @override
+  int get hashCode => Object.hash(plantId, inverterId, period);
+}

@@ -1,0 +1,366 @@
+name: Moebios Energy native mobile release
+
+# Roda somente no espelho público arthur-moebios/moebios-energy-app, a partir
+# da branch main e por execução manual. No repositório principal (privado) este
+# arquivo fica em mobile/ci/ e não executa. Nunca publica por pull request,
+# fork ou tag: os segredos de assinatura e de publicação só existem no espelho.
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: Versão X.Y.Z do app (precisa ser maior que a publicada)
+        type: string
+        required: true
+      release_notes:
+        description: Notas que serão exibidas no catálogo do SideStore
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moebios-energy-mobile-release
+  cancel-in-progress: false
+
+env:
+  APPLICATION_ID: com.moebiosenergy.mobile
+  # Impressão digital (pública) do certificado que assina o APK já instalado.
+  # Uma chave diferente faria o Android recusar a atualização.
+  ANDROID_SIGNING_CERT_SHA256: 0c27642ca819ae0a4c4842535a9a54d745dbe144b9362f797a6e479ebc62fd8d
+
+jobs:
+  release_metadata:
+    name: Validar versão, notas e ordem de publicação
+    if: ${{ github.repository == 'arthur-moebios/moebios-energy-app' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      version_code: ${{ steps.release.outputs.version_code }}
+      notes: ${{ steps.release.outputs.notes }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testar empacotamento e publicação no catálogo compartilhado
+        run: python3 .github/scripts/test_sidestore.py -v
+      - name: Validar a versão solicitada
+        id: release
+        env:
+          MANUAL_VERSION: ${{ inputs.release_version }}
+          MANUAL_NOTES: ${{ inputs.release_notes }}
+        run: |
+          set -euo pipefail
+          version="$MANUAL_VERSION"
+          notes="$MANUAL_NOTES"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "A versão deve usar o formato X.Y.Z." >&2
+            exit 1
+          fi
+          if [ -z "${notes//[[:space:]]/}" ]; then
+            echo "As notas da versão não podem ficar vazias." >&2
+            exit 1
+          fi
+          IFS=. read -r major minor patch <<< "$version"
+          if [ "$major" -gt 2100 ] || [ "$minor" -gt 999 ] || [ "$patch" -gt 999 ]; then
+            echo "A versão excede os limites usados para o número monotônico de build." >&2
+            exit 1
+          fi
+          # Build = major*1.000.000 + minor*1.000 + patch: depende só da versão e
+          # cresce junto com ela (1.1.0 -> 1001000), sempre acima do build 4 já publicado.
+          version_code=$((major * 1000000 + minor * 1000 + patch))
+          if [ "$version_code" -lt 2 ] || [ "$version_code" -gt 2100000000 ]; then
+            echo "O número calculado de build Android/iOS está fora do intervalo suportado." >&2
+            exit 1
+          fi
+          python3 .github/scripts/check_release_order.py \
+            --application-id "$APPLICATION_ID" --version "$version" --build "$version_code"
+          delimiter="release_notes_$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
+          {
+            echo "version=$version"
+            echo "version_code=$version_code"
+            echo "notes<<$delimiter"
+            printf '%s\n' "$notes"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+  flutter_checks:
+    name: Análise e testes Flutter
+    needs: release_metadata
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+        working-directory: mobile
+      - run: dart format --output=none --set-exit-if-changed lib test
+        working-directory: mobile
+      - run: flutter analyze
+        working-directory: mobile
+      - run: flutter test
+        working-directory: mobile
+
+  android:
+    name: Android ARM64 APK assinado
+    needs: [release_metadata, flutter_checks]
+    runs-on: ubuntu-24.04
+    outputs:
+      application_id: ${{ steps.apk.outputs.application_id }}
+      version_name: ${{ steps.apk.outputs.version_name }}
+      build_version: ${{ steps.apk.outputs.build_version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+        working-directory: mobile
+      - name: Preparar a chave de assinatura Android
+        working-directory: mobile
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEY_ALIAS" ] || \
+             [ -z "$ANDROID_STORE_PASSWORD" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "Os secrets de assinatura Android não estão completos; um release não pode sair sem assinatura." >&2
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          chmod 600 android/app/upload-keystore.jks
+          {
+            printf 'storeFile=app/upload-keystore.jks\n'
+            printf 'storePassword=%s\n' "$ANDROID_STORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
+          } > android/key.properties
+          chmod 600 android/key.properties
+      - name: Compilar APK release nativo
+        working-directory: mobile
+        env:
+          RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
+          BUILD_NUMBER: ${{ needs.release_metadata.outputs.version_code }}
+          FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          FIREBASE_ANDROID_APP_ID: ${{ vars.FIREBASE_ANDROID_APP_ID }}
+        run: |
+          flutter build apk --release --target-platform android-arm64 \
+            --build-name "$RELEASE_VERSION" --build-number "$BUILD_NUMBER" \
+            --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID" \
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
+            --dart-define=FIREBASE_ANDROID_APP_ID="$FIREBASE_ANDROID_APP_ID"
+      - name: Conferir identidade, versão e assinatura extraídas do APK
+        id: apk
+        working-directory: mobile
+        env:
+          RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
+          BUILD_NUMBER: ${{ needs.release_metadata.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          apk="build/app/outputs/flutter-apk/app-release.apk"
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          apkanalyzer="$(find "$sdk_root" -type f -path '*/cmdline-tools/*/bin/apkanalyzer' | sort -V | tail -n 1)"
+          apksigner="$(find "$sdk_root/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$apkanalyzer"
+          test -n "$apksigner"
+          application_id="$("$apkanalyzer" manifest application-id "$apk")"
+          version_name="$("$apkanalyzer" manifest version-name "$apk")"
+          build_version="$("$apkanalyzer" manifest version-code "$apk")"
+          if [ "$application_id" != "$APPLICATION_ID" ]; then
+            echo "O ID do APK não corresponde ao app Android instalado." >&2
+            exit 1
+          fi
+          if [ "$version_name" != "$RELEASE_VERSION" ] || [ "$build_version" != "$BUILD_NUMBER" ]; then
+            echo "A versão ou o build do APK não correspondem ao release solicitado." >&2
+            exit 1
+          fi
+          "$apksigner" verify --verbose "$apk"
+          certificate="$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          if [ "$certificate" != "$ANDROID_SIGNING_CERT_SHA256" ]; then
+            echo "O APK foi assinado com um certificado diferente do app já publicado; o Android recusaria a atualização." >&2
+            exit 1
+          fi
+          {
+            echo "application_id=$application_id"
+            echo "version_name=$version_name"
+            echo "build_version=$build_version"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moebios-android-arm64-release-signed
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  ios:
+    name: IPA iOS para SideStore
+    needs: [release_metadata, flutter_checks]
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+        working-directory: mobile
+      - name: Compilar para iPhone sem certificado de distribuição
+        working-directory: mobile
+        env:
+          RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
+          BUILD_NUMBER: ${{ needs.release_metadata.outputs.version_code }}
+          FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ vars.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          FIREBASE_IOS_APP_ID: ${{ vars.FIREBASE_IOS_APP_ID }}
+        run: |
+          set -euo pipefail
+          flutter build ios --release --no-codesign \
+            --build-name "$RELEASE_VERSION" --build-number "$BUILD_NUMBER" \
+            --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
+            --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID" \
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
+            --dart-define=FIREBASE_IOS_APP_ID="$FIREBASE_IOS_APP_ID"
+          app="build/ios/iphoneos/Runner.app"
+          test -d "$app"
+          actual_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")"
+          actual_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")"
+          actual_build="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")"
+          minimum_os="$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app/Info.plist")"
+          test "$actual_id" = "$APPLICATION_ID"
+          test "$actual_version" = "$RELEASE_VERSION"
+          test "$actual_build" = "$BUILD_NUMBER"
+          test -n "$minimum_os"
+      - name: Empacotar IPA sem assinatura para o SideStore
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          mkdir -p ios-artifact/Payload
+          cp -R build/ios/iphoneos/Runner.app ios-artifact/Payload/Runner.app
+          cd ios-artifact
+          zip -qr ../moebios-ios-sidestore-unsigned.ipa Payload
+          cd ..
+          unzip -tq moebios-ios-sidestore-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moebios-ios-sidestore-unsigned
+          path: mobile/moebios-ios-sidestore-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 1
+
+  publish_sidestore:
+    name: Publicar APK, IPA e fonte do SideStore
+    needs: [release_metadata, android, ios]
+    if: ${{ github.repository == 'arthur-moebios/moebios-energy-app' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: moebios-energy-sidestore-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: moebios-ios-sidestore-unsigned
+          path: ${{ runner.temp }}/sidestore-ipa
+      - uses: actions/download-artifact@v4
+        with:
+          name: moebios-android-arm64-release-signed
+          path: ${{ runner.temp }}/android-apk
+      - name: Validar o IPA e preparar o pacote de publicação
+        env:
+          RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
+          RELEASE_NOTES: ${{ needs.release_metadata.outputs.notes }}
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          python3 .github/scripts/sidestore.py package \
+            --ipa "$RUNNER_TEMP/sidestore-ipa/moebios-ios-sidestore-unsigned.ipa" \
+            --icon mobile/assets/icons/moebios-app-icon.png \
+            --output "$RUNNER_TEMP/sidestore-deploy.tar" \
+            --expected-version "$RELEASE_VERSION" \
+            --release-notes "$RELEASE_NOTES" \
+            --app-name "Moebios Energy" \
+            --developer-name "Moebios Energy" \
+            --app-subtitle "Acompanhe plantas, equipamentos e energia." \
+            --app-description "Monitore a energia da sua planta, consulte relatórios e acompanhe inversores, baterias e o diagrama do sistema." \
+            --app-category utilities
+      - name: Validar o APK e preparar o pacote Android
+        env:
+          APPLICATION_ID_BUILT: ${{ needs.android.outputs.application_id }}
+          APK_BUILD_VERSION: ${{ needs.android.outputs.build_version }}
+          APK_VERSION: ${{ needs.android.outputs.version_name }}
+          RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
+          RELEASE_BUILD: ${{ needs.release_metadata.outputs.version_code }}
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          test "$APPLICATION_ID_BUILT" = "$APPLICATION_ID"
+          test "$APK_VERSION" = "$RELEASE_VERSION"
+          test "$APK_BUILD_VERSION" = "$RELEASE_BUILD"
+          python3 .github/scripts/sidestore.py package-android \
+            --apk "$RUNNER_TEMP/android-apk/app-release.apk" \
+            --output "$RUNNER_TEMP/android-deploy.tar" \
+            --application-id "$APPLICATION_ID_BUILT" \
+            --version "$APK_VERSION" \
+            --build-version "$APK_BUILD_VERSION"
+      - name: Publicar pelo receptor SSH restrito
+        env:
+          SIDESTORE_DEPLOY_SSH_KEY: ${{ secrets.SIDESTORE_DEPLOY_SSH_KEY }}
+          SIDESTORE_DEPLOY_HOST: ${{ vars.SIDESTORE_DEPLOY_HOST }}
+          SIDESTORE_DEPLOY_PORT: ${{ vars.SIDESTORE_DEPLOY_PORT }}
+          SIDESTORE_DEPLOY_USER: ${{ vars.SIDESTORE_DEPLOY_USER }}
+          SIDESTORE_DEPLOY_HOST_KEY: ${{ vars.SIDESTORE_DEPLOY_HOST_KEY }}
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SIDESTORE_DEPLOY_SSH_KEY" ] || [ -z "$SIDESTORE_DEPLOY_HOST" ] || \
+             [ -z "$SIDESTORE_DEPLOY_PORT" ] || [ -z "$SIDESTORE_DEPLOY_USER" ] || \
+             [ -z "$SIDESTORE_DEPLOY_HOST_KEY" ]; then
+            echo "As credenciais e variáveis de publicação não estão configuradas." >&2
+            exit 1
+          fi
+          key_file="$RUNNER_TEMP/sidestore_deploy_key"
+          known_hosts="$RUNNER_TEMP/sidestore_known_hosts"
+          trap 'rm -f "$key_file" "$known_hosts" "$RUNNER_TEMP/sidestore-deploy.tar" "$RUNNER_TEMP/android-deploy.tar"' EXIT
+          umask 077
+          printf '%s\n' "$SIDESTORE_DEPLOY_SSH_KEY" > "$key_file"
+          printf '[%s]:%s %s\n' "$SIDESTORE_DEPLOY_HOST" "$SIDESTORE_DEPLOY_PORT" \
+            "$SIDESTORE_DEPLOY_HOST_KEY" > "$known_hosts"
+          for bundle in "$RUNNER_TEMP/sidestore-deploy.tar" "$RUNNER_TEMP/android-deploy.tar"; do
+            ssh -F /dev/null \
+              -i "$key_file" \
+              -p "$SIDESTORE_DEPLOY_PORT" \
+              -o BatchMode=yes \
+              -o IdentitiesOnly=yes \
+              -o StrictHostKeyChecking=yes \
+              -o UserKnownHostsFile="$known_hosts" \
+              -o HostKeyAlgorithms=ssh-ed25519 \
+              "$SIDESTORE_DEPLOY_USER@$SIDESTORE_DEPLOY_HOST" \
+              < "$bundle"
+          done
+      - name: Baixar por HTTPS e comparar pacotes e catálogo públicos
+        env:
+          RELEASE_VERSION: ${{ needs.release_metadata.outputs.version }}
+          RELEASE_BUILD: ${{ needs.release_metadata.outputs.version_code }}
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: |
+          python3 .github/scripts/verify_public_release.py \
+            --application-id "$APPLICATION_ID" \
+            --version "$RELEASE_VERSION" \
+            --build "$RELEASE_BUILD" \
+            --ipa "$RUNNER_TEMP/sidestore-ipa/moebios-ios-sidestore-unsigned.ipa" \
+            --apk "$RUNNER_TEMP/android-apk/app-release.apk" \
+            --cache-buster "$GITHUB_RUN_ID"

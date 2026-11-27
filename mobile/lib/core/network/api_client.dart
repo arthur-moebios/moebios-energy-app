@@ -1,0 +1,205 @@
+import 'package:dio/dio.dart';
+
+import '../auth/auth_repository.dart';
+import '../config/app_config.dart';
+import 'report_query.dart';
+
+typedef JsonMap = Map<String, dynamic>;
+
+class ApiClient {
+  ApiClient(AuthRepository authRepository)
+    : _authRepository = authRepository,
+      _dio = Dio(
+        BaseOptions(
+          baseUrl: AppConfig.apiBaseUrl,
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 20),
+          headers: const {'Accept': 'application/json'},
+        ),
+      ) {
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          try {
+            final token = await _authRepository.validAccessToken();
+            if (token != null) {
+              options.headers['Authorization'] = 'Bearer $token';
+            }
+            handler.next(options);
+          } catch (error) {
+            handler.reject(DioException(requestOptions: options, error: error));
+          }
+        },
+        onError: (error, handler) async {
+          if (error.response?.statusCode == 401) {
+            await _authRepository.clearSession();
+          }
+          handler.next(error);
+        },
+      ),
+    );
+  }
+
+  final AuthRepository _authRepository;
+  final Dio _dio;
+
+  Future<JsonMap> me() => _get('/me');
+
+  Future<JsonMap> plants() => _get('/plants');
+
+  Future<JsonMap> updatePlantLocation(
+    int plantId, {
+    required double latitude,
+    required double longitude,
+  }) => _patch('/plants/$plantId/location', {
+    'latitude': latitude,
+    'longitude': longitude,
+  });
+
+  Future<JsonMap> dashboard(int plantId) => _get('/plants/$plantId/dashboard');
+
+  Future<JsonMap> selectedDashboard({int? plantId}) =>
+      _get('/dashboard', queryParameters: {'plant_id': plantId});
+
+  Future<JsonMap> history(int plantId, int inverterId, String period) => _get(
+    '/plants/$plantId/inverters/$inverterId/history',
+    queryParameters: {'period': period},
+  );
+
+  Future<JsonMap> modes(
+    int plantId,
+    int inverterId, {
+    int? panels,
+    int? moduleWp,
+    int days = 7,
+  }) => _get(
+    '/plants/$plantId/inverters/$inverterId/modes',
+    queryParameters: {
+      'panels': ?(panels != null && panels > 0 ? panels : null),
+      'module_wp': ?moduleWp,
+      'days': days,
+    },
+  );
+
+  Future<JsonMap> inverterSettingCommands(int plantId, int inverterId) =>
+      _get('/plants/$plantId/inverters/$inverterId/settings/commands');
+
+  Future<JsonMap> requestInverterSetting(
+    int plantId,
+    int inverterId, {
+    required String settingKey,
+    required num value,
+  }) => _post('/plants/$plantId/inverters/$inverterId/settings/commands', {
+    'setting_key': settingKey,
+    'value': value,
+  });
+
+  Future<JsonMap> cancelInverterSetting(
+    int plantId,
+    int inverterId,
+    int commandId,
+  ) => _post(
+    '/plants/$plantId/inverters/$inverterId/settings/commands/$commandId/cancel',
+    {},
+  );
+
+  Future<JsonMap> electricalDiagram(int plantId) =>
+      _get('/plants/$plantId/electrical-diagram');
+
+  Future<JsonMap> saveElectricalDiagramDraft(
+    int plantId,
+    JsonMap topology,
+    JsonMap layout,
+  ) => _put('/plants/$plantId/electrical-diagram/draft', {
+    'topology': topology,
+    'layout': layout,
+  });
+
+  Future<JsonMap> events(int plantId) => _get('/plants/$plantId/events');
+
+  Future<JsonMap> notificationStatus() => _get('/notifications/status');
+
+  Future<JsonMap> registerPushDevice({
+    required String installationId,
+    required String platform,
+    required String token,
+  }) => _post('/notifications/devices', {
+    'installation_id': installationId,
+    'platform': platform,
+    'token': token,
+  });
+
+  Future<JsonMap> unregisterPushDevice(String installationId) =>
+      _delete('/notifications/devices/$installationId');
+
+  Future<JsonMap> energyReport(ReportQuery query) => _get(
+    '/plants/${query.plantId}/reports/energy',
+    queryParameters: {
+      'plant_id': query.plantId,
+      'scale': query.scale,
+      if (query.scale == 'date') 'date': query.date,
+      if (query.scale == 'date') 'date_mode': query.dateMode,
+      'day_start_hour': query.dayStartHour,
+      'day_end_hour': query.dayEndHour,
+      'inverter_id': query.inverterId,
+      'days': query.days,
+      'summary_days': query.summaryDays,
+    },
+  );
+
+  Future<void> logout() async {
+    try {
+      await _dio.post<void>('/auth/logout');
+    } on DioException {
+      // Local credentials are deleted even if the server is unreachable.
+    }
+  }
+
+  Future<JsonMap> _get(
+    String path, {
+    Map<String, Object?>? queryParameters,
+  }) async {
+    final response = await _dio.get<Object?>(
+      path,
+      queryParameters: queryParameters,
+    );
+    final data = response.data;
+    if (data is Map<String, dynamic>) {
+      return data;
+    }
+    if (data is Map) {
+      return data.map((key, value) => MapEntry(key.toString(), value));
+    }
+    return <String, dynamic>{};
+  }
+
+  Future<JsonMap> _post(String path, JsonMap body) async {
+    final response = await _dio.post<Object?>(path, data: body);
+    return _asJsonMap(response.data);
+  }
+
+  Future<JsonMap> _put(String path, JsonMap body) async {
+    final response = await _dio.put<Object?>(path, data: body);
+    return _asJsonMap(response.data);
+  }
+
+  Future<JsonMap> _patch(String path, JsonMap body) async {
+    final response = await _dio.patch<Object?>(path, data: body);
+    return _asJsonMap(response.data);
+  }
+
+  Future<JsonMap> _delete(String path) async {
+    final response = await _dio.delete<Object?>(path);
+    return _asJsonMap(response.data);
+  }
+
+  JsonMap _asJsonMap(Object? value) {
+    if (value is Map<String, dynamic>) {
+      return value;
+    }
+    if (value is Map) {
+      return value.map((key, value) => MapEntry(key.toString(), value));
+    }
+    return <String, dynamic>{};
+  }
+}
