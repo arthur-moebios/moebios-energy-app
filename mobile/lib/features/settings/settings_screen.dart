@@ -210,6 +210,7 @@ class _NotificationsCard extends ConsumerStatefulWidget {
 
 class _NotificationsCardState extends ConsumerState<_NotificationsCard> {
   bool _updating = false;
+  bool _testing = false;
 
   @override
   Widget build(BuildContext context) {
@@ -251,15 +252,38 @@ class _NotificationsCardState extends ConsumerState<_NotificationsCard> {
                             'Ative para receber alertas da sua instalação.',
                 ),
               ),
-              if (_updating) ...[
+              if (_updating || _testing) ...[
                 const SizedBox(height: 8),
                 const LinearProgressIndicator(),
+              ],
+              if (preference.enabled) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  key: const ValueKey('push-test-button'),
+                  onPressed: _updating || _testing ? null : _sendTest,
+                  icon: const Icon(Icons.notifications_active_outlined),
+                  label: const Text('Enviar alerta de teste'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                  ),
+                ),
               ],
             ],
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _sendTest() async {
+    setState(() => _testing = true);
+    final result = await ref.read(pushNotificationServiceProvider).sendTest();
+    if (!mounted) {
+      return;
+    }
+    setState(() => _testing = false);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(pushTestMessage(result))));
   }
 
   Future<void> _changeEnabled(bool enabled) async {

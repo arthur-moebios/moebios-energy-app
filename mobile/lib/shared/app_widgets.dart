@@ -32,6 +32,7 @@ class MetricTile extends StatelessWidget {
     super.key,
     this.note,
     this.tint,
+    this.noteMaxLines = 2,
   });
 
   final String label;
@@ -39,6 +40,7 @@ class MetricTile extends StatelessWidget {
   final IconData icon;
   final String? note;
   final Color? tint;
+  final int noteMaxLines;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -74,7 +76,7 @@ class MetricTile extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             note!,
-            maxLines: 2,
+            maxLines: noteMaxLines,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -106,12 +108,14 @@ class StatusBadge extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 7),
-        Text(
-          label,
-          style: TextStyle(
-            color: color,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+        Flexible(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],

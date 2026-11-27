@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
-import '../../shared/app_widgets.dart';
 import '../../shared/animated_energy_flow.dart';
+import '../../shared/app_widgets.dart';
+import '../../shared/battery_forecast.dart';
+import '../../shared/energy_summary.dart';
 import '../../shared/formatters.dart';
+import 'on_grid_card.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -40,6 +43,8 @@ class DashboardScreen extends ConsumerWidget {
         }
 
         final inverters = asJsonMaps(data['inverters']);
+        final generationDevices = asJsonMaps(data['generation_devices']);
+        final serverTime = parseNumber(data['server_time']);
         return RefreshIndicator(
           onRefresh: () => ref.refresh(dashboardProvider(plantId).future),
           child: ListView(
@@ -85,7 +90,7 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              if (inverters.isEmpty)
+              if (inverters.isEmpty && generationDevices.isEmpty)
                 const EmptyPanel(
                   title: 'Nenhum inversor cadastrado',
                   message: 'Quando um equipamento for vinculado a esta planta, suas leituras aparecerão aqui.',
@@ -95,35 +100,21 @@ class DashboardScreen extends ConsumerWidget {
                 ...inverters.map(
                   (inverter) => Padding(
                     padding: const EdgeInsets.only(bottom: 14),
-                    child: _InverterCard(inverter: inverter),
+                    child: _InverterCard(
+                      inverter: inverter,
+                      serverTime: serverTime,
+                    ),
                   ),
                 ),
-              if (asJsonMaps(data['generation_devices']).isNotEmpty) ...[
+              if (generationDevices.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                const SectionHeading('Geração acompanhada'),
-                ...asJsonMaps(data['generation_devices']).map((device) {
-                  final energy = asJsonMap(device['latest_energy']);
-                  return Card(
-                    child: ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: Color(0xFFFFF1E4),
-                        child: Icon(
-                          Icons.wb_sunny_outlined,
-                          color: AppTheme.orange,
-                        ),
-                      ),
-                      title: Text(
-                        device['name']?.toString() ??
-                            device['model']?.toString() ??
-                            'Inversor solar',
-                      ),
-                      subtitle: Text(
-                        'Hoje · ${formatEnergy(energy['daily_generation_kwh'])}',
-                      ),
-                      trailing: Text(formatPower(energy['ac_power_w'])),
-                    ),
-                  );
-                }),
+                const SectionHeading('Geração do sistema on-grid'),
+                ...generationDevices.map(
+                  (device) => Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: OnGridCard(device: device),
+                  ),
+                ),
               ],
             ],
           ),
@@ -134,15 +125,21 @@ class DashboardScreen extends ConsumerWidget {
 }
 
 class _InverterCard extends StatelessWidget {
-  const _InverterCard({required this.inverter});
+  const _InverterCard({required this.inverter, this.serverTime});
 
   final Map<String, dynamic> inverter;
+  final double? serverTime;
 
   @override
   Widget build(BuildContext context) {
     final online = inverter['online'] == true;
     final estimate = asJsonMap(inverter['battery_estimate']);
     final measurements = asJsonMap(inverter['measurements']);
+    final summary = EnergySummary.fromInverter(
+      inverter,
+      serverTime: serverTime,
+    );
+    final runtime = runtimeForecastView(estimate);
     final soc = parseNumber(estimate['soc_percent']);
     final socCandidate =
         parseNumber(estimate['soc_candidate_percent']) ??
@@ -152,23 +149,28 @@ class _InverterCard extends StatelessWidget {
         estimate['soc_source'] == 'verified_bms' ||
         estimate['soc_source'] == 'verified_inverter_register';
     final socEstimate = estimate['soc_is_estimate'] == true;
+    final directionHint = summary.batteryTile?.hint;
+    final batteryDirectionKnown =
+        summary.batteryTile != null &&
+        summary.batteryTile!.hint != 'Carga da bateria' &&
+        summary.batteryTile!.hint != 'Bateria conectada';
     final socValue = soc != null
-        ? '${formatValue(soc, decimals: 0)}%'
+        ? '${socEstimate ? '~' : ''}${formatValue(soc, decimals: 0)}%'
         : socCandidate != null
         ? '${formatValue(socCandidate, decimals: 0)}%'
-        : '—';
+        : (summary.batteryTile?.value ?? '—');
     final socNote = soc != null
-        ? (socEstimate ? 'Estimativa informada' : 'Indicação validada')
+        ? (batteryDirectionKnown
+              ? directionHint!
+              : (socEstimate ? 'Estimativa informada' : 'Carga da bateria'))
         : socCandidate != null
         ? 'Indicação ainda em validação'
-        : 'Sem indicação confiável';
+        : (summary.batteryTile?.hint ?? 'Sem indicação confiável');
     final model = inverter['model']?.toString();
-    final autonomy = parseNumber(estimate['estimated_hours']);
     final inverterName =
         (inverter['nickname']?.toString().trim().isNotEmpty ?? false)
         ? inverter['nickname'].toString()
         : inverter['name']?.toString() ?? 'Inversor';
-    final summary = asJsonMap(inverter['summary']);
     final labelColor = online
         ? AppTheme.green
         : Theme.of(context).colorScheme.error;
@@ -212,13 +214,13 @@ class _InverterCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              online
-                  ? (summary['headline']?.toString() ??
-                        'Última leitura recebida')
-                  : 'A última leitura pode estar desatualizada.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            if (summary.live)
+              EnergySummaryBlock(summary: summary, runtime: runtime)
+            else
+              Text(
+                'A última leitura pode estar desatualizada.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             if (inverter['timestamp'] != null) ...[
               const SizedBox(height: 5),
               Text(
@@ -237,10 +239,70 @@ class _InverterCard extends StatelessWidget {
                 const gap = 10.0;
                 final width =
                     (constraints.maxWidth - gap * (columns - 1)) / columns;
+                final grid = summary.gridTile;
                 return Wrap(
                   spacing: gap,
                   runSpacing: gap,
                   children: [
+                    SizedBox(
+                      width: width,
+                      child: MetricTile(
+                        key: const ValueKey('tile-solar'),
+                        label: 'Energia solar agora',
+                        value: summary.solarTile?.value ?? '—',
+                        icon: Icons.wb_sunny_outlined,
+                        note: summary.solarTile?.hint,
+                        tint: AppTheme.orange,
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: MetricTile(
+                        key: const ValueKey('tile-load'),
+                        label: 'Consumo da casa',
+                        value: summary.loadTile?.value ?? '—',
+                        icon: Icons.home_outlined,
+                        note: summary.loadTile?.hint ?? 'Potência ativa',
+                        tint: AppTheme.orange,
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: MetricTile(
+                        key: const ValueKey('tile-battery'),
+                        label: 'Bateria',
+                        value: socValue,
+                        icon: Icons.battery_full_rounded,
+                        note: socNote,
+                        tint: soc != null && socVerified
+                            ? AppTheme.green
+                            : AppTheme.purple,
+                      ),
+                    ),
+                    if (grid != null)
+                      SizedBox(
+                        width: width,
+                        child: MetricTile(
+                          key: const ValueKey('tile-grid'),
+                          label: 'Rede elétrica',
+                          value: grid.value,
+                          icon: Icons.electrical_services_outlined,
+                          note: grid.hint,
+                          tint: const Color(0xFF536C78),
+                        ),
+                      ),
+                    if (runtime != null)
+                      SizedBox(
+                        width: width,
+                        child: MetricTile(
+                          key: const ValueKey('tile-autonomy'),
+                          label: 'Autonomia da bateria',
+                          value: runtime.headline,
+                          icon: Icons.schedule_rounded,
+                          note: [?runtime.until, runtime.basis].join('\n'),
+                          noteMaxLines: 3,
+                        ),
+                      ),
                     SizedBox(
                       width: width,
                       child: MetricTile(
@@ -252,74 +314,6 @@ class _InverterCard extends StatelessWidget {
                         ),
                         icon: Icons.power_rounded,
                         note: 'Tensão atual',
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: MetricTile(
-                        label: 'Consumo',
-                        value: formatPower(inverter['ac_output_power']),
-                        icon: Icons.home_outlined,
-                        note: 'Potência ativa',
-                        tint: AppTheme.orange,
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: MetricTile(
-                        label: 'Carga da bateria',
-                        value: socValue,
-                        icon: Icons.battery_full_rounded,
-                        note: socNote,
-                        tint: soc != null && socVerified
-                            ? AppTheme.green
-                            : AppTheme.purple,
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: MetricTile(
-                        label: 'Autonomia indicativa',
-                        value: autonomy == null
-                            ? '—'
-                            : '${formatValue(autonomy, decimals: 1)} h',
-                        icon: Icons.schedule_rounded,
-                        note: autonomy == null
-                            ? 'Sem dados suficientes'
-                            : 'Estimativa pelo consumo recente',
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: MetricTile(
-                        label: 'Tensão da bateria',
-                        value: formatValue(
-                          inverter['battery_voltage'],
-                          decimals: 2,
-                          suffix: ' V',
-                        ),
-                        icon: Icons.battery_charging_full_rounded,
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: MetricTile(
-                        label: 'Corrente da bateria',
-                        value: formatValue(
-                          inverter['battery_current'],
-                          decimals: 1,
-                          suffix: ' A',
-                        ),
-                        icon: Icons.electric_bolt_rounded,
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: MetricTile(
-                        label: 'Geração solar',
-                        value: formatPower(inverter['pv_power']),
-                        icon: Icons.wb_sunny_outlined,
-                        tint: AppTheme.orange,
                       ),
                     ),
                     SizedBox(
@@ -339,7 +333,7 @@ class _InverterCard extends StatelessWidget {
                 );
               },
             ),
-            if (socCandidate != null && !socVerified) ...[
+            if (socCandidate != null && !socVerified && soc == null) ...[
               const SizedBox(height: 12),
               Container(
                 width: double.infinity,

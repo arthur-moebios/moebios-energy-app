@@ -67,17 +67,16 @@ class _AppShellState extends ConsumerState<AppShell>
         final hasSelectedPlant = bootstrap.plants.any(
           (plant) => plant.id == selectedPlantId,
         );
-        final shouldAutoSelect =
-            !bootstrap.requiresPlantSelection &&
-            bootstrap.plants.length == 1 &&
-            selectedPlantId == null;
+        // Open the account's own plant (super admins included) or its only
+        // plant; the plant menu stays available to switch.
+        final plantToOpen = bootstrap.plantToOpen(
+          hasSelectedPlant ? selectedPlantId : null,
+        );
         if ((selectedPlantId != null && !hasSelectedPlant) ||
-            shouldAutoSelect) {
+            plantToOpen != null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
-              ref
-                  .read(selectedPlantProvider.notifier)
-                  .select(shouldAutoSelect ? bootstrap.plants.first.id : null);
+              ref.read(selectedPlantProvider.notifier).select(plantToOpen);
             }
           });
         }

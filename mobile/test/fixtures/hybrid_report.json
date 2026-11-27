@@ -1,0 +1,1114 @@
+{
+ "timezone": "America/Sao_Paulo",
+ "days": 7,
+ "start": "2026-11-20T10:00:00-03:00",
+ "generated_at": "2026-11-27T02:47:42+00:00",
+ "inverter_ids": [
+  1,
+  2
+ ],
+ "max_gap_seconds": 90,
+ "periods": [
+  {
+   "date": "2026-11-25",
+   "period": "day",
+   "start": "2026-11-25T10:00:00-03:00",
+   "end": "2026-11-25T16:00:00-03:00",
+   "start_epoch": 1795611600,
+   "end_epoch": 1795633200,
+   "complete": true,
+   "elapsed_seconds": 21600,
+   "expected_sensor_seconds": 43200,
+   "load_wh": 3805.6255907381083,
+   "solar_wh": 0,
+   "load_seconds": 43200,
+   "solar_seconds": 43200,
+   "paired_load_wh": 3805.6255907381083,
+   "paired_solar_wh": 0,
+   "paired_seconds": 43200,
+   "grid_seconds": 43117.03060007095,
+   "battery_seconds": 36.729700326919556,
+   "solar_source_seconds": 0,
+   "peak_load_w": 2482,
+   "peak_solar_w": 0,
+   "consumption_kwh": 3.8056,
+   "solar_kwh": 0,
+   "coverage_percent": 100,
+   "solar_coverage_percent": 100,
+   "paired_coverage_percent": 100,
+   "solar_load_ratio_percent": 0,
+   "quality": "good"
+  },
+  {
+   "date": "2026-11-25",
+   "period": "night",
+   "start": "2026-11-25T16:00:00-03:00",
+   "end": "2026-11-26T10:00:00-03:00",
+   "start_epoch": 1795633200,
+   "end_epoch": 1795698000,
+   "complete": true,
+   "elapsed_seconds": 64800,
+   "expected_sensor_seconds": 129600,
+   "load_wh": 19815.380016915118,
+   "solar_wh": 0,
+   "load_seconds": 129600,
+   "solar_seconds": 129600,
+   "paired_load_wh": 19815.380016915118,
+   "paired_solar_wh": 0,
+   "paired_seconds": 129600,
+   "grid_seconds": 129301.99769997597,
+   "battery_seconds": 227.8928999900818,
+   "solar_source_seconds": 0,
+   "peak_load_w": 3192,
+   "peak_solar_w": 0,
+   "consumption_kwh": 19.8154,
+   "solar_kwh": 0,
+   "coverage_percent": 100,
+   "solar_coverage_percent": 100,
+   "paired_coverage_percent": 100,
+   "solar_load_ratio_percent": 0,
+   "quality": "good"
+  },
+  {
+   "date": "2026-11-26",
+   "period": "day",
+   "start": "2026-11-26T10:00:00-03:00",
+   "end": "2026-11-26T16:00:00-03:00",
+   "start_epoch": 1795698000,
+   "end_epoch": 1795719600,
+   "complete": true,
+   "elapsed_seconds": 21600,
+   "expected_sensor_seconds": 43200,
+   "load_wh": 3259.1111967435986,
+   "solar_wh": 0,
+   "load_seconds": 43200,
+   "solar_seconds": 43200,
+   "paired_load_wh": 3259.1111967435986,
+   "paired_solar_wh": 0,
+   "paired_seconds": 43200,
+   "grid_seconds": 31349.34500002861,
+   "battery_seconds": 11772.740399837494,
+   "solar_source_seconds": 0,
+   "peak_load_w": 3084,
+   "peak_solar_w": 0,
+   "consumption_kwh": 3.2591,
+   "solar_kwh": 0,
+   "coverage_percent": 100,
+   "solar_coverage_percent": 100,
+   "paired_coverage_percent": 100,
+   "solar_load_ratio_percent": 0,
+   "quality": "good"
+  },
+  {
+   "date": "2026-11-26",
+   "period": "night",
+   "start": "2026-11-26T16:00:00-03:00",
+   "end": "2026-11-27T10:00:00-03:00",
+   "start_epoch": 1795719600,
+   "end_epoch": 1795784400,
+   "complete": false,
+   "elapsed_seconds": 28062,
+   "expected_sensor_seconds": 56124,
+   "load_wh": 11990.218882356183,
+   "solar_wh": 0,
+   "load_seconds": 56116.81539988518,
+   "solar_seconds": 56116.81539988518,
+   "paired_load_wh": 11990.218882356183,
+   "paired_solar_wh": 0,
+   "paired_seconds": 56116.81539988518,
+   "grid_seconds": 0,
+   "battery_seconds": 56116.81539988518,
+   "solar_source_seconds": 0,
+   "peak_load_w": 3129,
+   "peak_solar_w": 0,
+   "consumption_kwh": 11.9902,
+   "solar_kwh": 0,
+   "coverage_percent": 100,
+   "solar_coverage_percent": 100,
+   "paired_coverage_percent": 100,
+   "solar_load_ratio_percent": 0,
+   "quality": "good"
+  }
+ ],
+ "period_averages": {
+  "day": {
+   "consumption_kwh": 3.8212,
+   "solar_kwh": 0,
+   "coverage_percent": 100,
+   "solar_coverage_percent": 100,
+   "complete_periods": 7,
+   "solar_complete_periods": 7
+  },
+  "night": {
+   "consumption_kwh": 17.4661,
+   "solar_kwh": 0,
+   "coverage_percent": 100,
+   "solar_coverage_percent": 100,
+   "complete_periods": 6,
+   "solar_complete_periods": 6
+  }
+ },
+ "hourly": [
+  {
+   "start": "2026-11-26T18:00:00-03:00",
+   "label": "18:00",
+   "consumption_kwh": 0.6621,
+   "solar_kwh": 0,
+   "coverage_percent": 100,
+   "solar_coverage_percent": 100,
+   "covered_seconds": 7200,
+   "solar_covered_seconds": 7200,
+   "expected_seconds": 7200
+  },
+  {
+   "start": "2026-11-26T19:00:00-03:00",
+   "label": "19:00",
+   "consumption_kwh": 0.9779,
+   "solar_kwh": 0,
+   "coverage_percent": 100,
+   "solar_coverage_percent": 100,
+   "covered_seconds": 7200,
+   "solar_covered_seconds": 7200,
+   "expected_seconds": 7200
+  },
+  {
+   "start": "2026-11-26T20:00:00-03:00",
+   "label": "20:00",
+   "consumption_kwh": 2.3818,
+   "solar_kwh": 0,
+   "coverage_percent": 100,
+   "solar_coverage_percent": 100,
+   "covered_seconds": 7200,
+   "solar_covered_seconds": 7200,
+   "expected_seconds": 7200
+  },
+  {
+   "start": "2026-11-26T21:00:00-03:00",
+   "label": "21:00",
+   "consumption_kwh": 1.0215,
+   "solar_kwh": 0,
+   "coverage_percent": 100,
+   "solar_coverage_percent": 100,
+   "covered_seconds": 7200,
+   "solar_covered_seconds": 7200,
+   "expected_seconds": 7200
+  },
+  {
+   "start": "2026-11-26T22:00:00-03:00",
+   "label": "22:00",
+   "consumption_kwh": 0.8867,
+   "solar_kwh": 0,
+   "coverage_percent": 100,
+   "solar_coverage_percent": 100,
+   "covered_seconds": 7200,
+   "solar_covered_seconds": 7200,
+   "expected_seconds": 7200
+  },
+  {
+   "start": "2026-11-26T23:00:00-03:00",
+   "label": "23:00",
+   "consumption_kwh": 0.5517,
+   "solar_kwh": 0,
+   "coverage_percent": 99.9,
+   "solar_coverage_percent": 99.9,
+   "covered_seconds": 5716.8,
+   "solar_covered_seconds": 5716.8,
+   "expected_seconds": 5724
+  }
+ ],
+ "hourly_totals": {
+  "day": {
+   "period": "day",
+   "consumption_kwh": 3.2591,
+   "coverage_percent": 100,
+   "covered_seconds": 43200,
+   "expected_seconds": 43200
+  },
+  "night": {
+   "period": "night",
+   "consumption_kwh": 21.3084,
+   "coverage_percent": 100,
+   "covered_seconds": 129592.8,
+   "expected_seconds": 129600
+  }
+ },
+ "autonomy": [
+  {
+   "inverter_id": 1,
+   "samples": 111231,
+   "observed_longest_hours": 9.424,
+   "observed_load_kwh": 6.3777,
+   "observed_average_w": 676.8,
+   "current_observed_hours": 9.424,
+   "remaining_hours": null,
+   "remaining_reason": "As leituras atuais não informam energia restante utilizável nem SOC validado. Tensão não é convertida em porcentagem.",
+   "night_consumption_kwh": 5.6544,
+   "night_average_load_w": 725.5,
+   "night_coverage_percent": 100,
+   "night_elapsed_hours": 7.8,
+   "battery_scenario": {
+    "starting_charge_percent": 100,
+    "nominal_capacity_kwh": 10.24,
+    "usable_capacity_kwh": 9.73,
+    "autonomy_from_16_hours": 12.1,
+    "remaining_hours": 4.3,
+    "remaining_kwh": 3.45,
+    "dc_ac_efficiency_estimated": true,
+    "battery_discharge_efficiency_estimated": false
+   }
+  },
+  {
+   "inverter_id": 2,
+   "samples": 111445,
+   "observed_longest_hours": 9.424,
+   "observed_load_kwh": 6.5864,
+   "observed_average_w": 698.9,
+   "current_observed_hours": 9.424,
+   "remaining_hours": null,
+   "remaining_reason": "As leituras atuais não informam energia restante utilizável nem SOC validado. Tensão não é convertida em porcentagem.",
+   "night_consumption_kwh": 6.3358,
+   "night_average_load_w": 812.9,
+   "night_coverage_percent": 100,
+   "night_elapsed_hours": 7.8,
+   "battery_scenario": {
+    "starting_charge_percent": 100,
+    "nominal_capacity_kwh": 10.24,
+    "usable_capacity_kwh": 9.73,
+    "autonomy_from_16_hours": 10.8,
+    "remaining_hours": 3,
+    "remaining_kwh": 2.69,
+    "dc_ac_efficiency_estimated": true,
+    "battery_discharge_efficiency_estimated": false
+   }
+  }
+ ],
+ "suggestions": [
+  {
+   "kind": "solar",
+   "title": "Geração diurna abaixo do consumo",
+   "body": "No último dia completo, a energia solar medida correspondeu a 0.0% da energia consumida no mesmo intervalo. Acompanhe esta relação após o upgrade. Os dados não determinam a quantidade de placas nem o limite elétrico do inversor."
+  },
+  {
+   "kind": "battery",
+   "title": "Demanda no período complementar",
+   "body": "Média de 17.47 kWh entre 16h e 10h do dia seguinte em 6 período(s) completo(s). É uma referência de energia para autonomia, antes de perdas e reserva da bateria; não é a capacidade disponível do banco."
+  },
+  {
+   "kind": "autonomy",
+   "title": "Autonomia sem adivinhar capacidade",
+   "body": "Os períodos em bateria mostram o tempo já sustentado sem geração solar relevante (até 5 W). São observações, não testes de descarga completa nem previsão de horas restantes."
+  }
+ ],
+ "day_start_hour": 10,
+ "day_end_hour": 16,
+ "scale": null,
+ "date_mode": "day",
+ "inverters": [
+  {
+   "id": 1,
+   "name": "Inversor 1",
+   "nickname": "127v",
+   "plant_id": 1
+  },
+  {
+   "id": 2,
+   "name": "Inversor 2",
+   "nickname": "220v",
+   "plant_id": 1
+  }
+ ],
+ "planning_summary": {
+  "analysis_days": 7,
+  "day_window": {
+   "start_hour": 10,
+   "end_hour": 16
+  },
+  "night_window": {
+   "start_hour": 16,
+   "end_hour": 10
+  },
+  "day_hours": 6,
+  "night_hours": 18,
+  "qualified_period_counts": {
+   "day": 7,
+   "night": 7
+  },
+  "consolidated": {
+   "day": {
+    "consumption_kwh": 3.9535,
+    "solar_kwh": 0,
+    "coverage_percent": 100,
+    "solar_coverage_percent": 100,
+    "complete_periods": 7,
+    "solar_complete_periods": 7
+   },
+   "night": {
+    "consumption_kwh": 17.4492,
+    "solar_kwh": 0,
+    "coverage_percent": 100,
+    "solar_coverage_percent": 100,
+    "complete_periods": 7,
+    "solar_complete_periods": 7
+   },
+   "daily_periods": [
+    {
+     "date": "2026-11-19",
+     "day": {
+      "consumption_kwh": 4.185,
+      "coverage_percent": 100,
+      "complete": true
+     },
+     "night": {
+      "consumption_kwh": 17.3476,
+      "coverage_percent": 100,
+      "complete": true
+     }
+    },
+    {
+     "date": "2026-11-20",
+     "day": {
+      "consumption_kwh": 3.8716,
+      "coverage_percent": 100,
+      "complete": true
+     },
+     "night": {
+      "consumption_kwh": 17.4912,
+      "coverage_percent": 100,
+      "complete": true
+     }
+    },
+    {
+     "date": "2026-11-21",
+     "day": {
+      "consumption_kwh": 3.5992,
+      "coverage_percent": 100,
+      "complete": true
+     },
+     "night": {
+      "consumption_kwh": 17.5475,
+      "coverage_percent": 100,
+      "complete": true
+     }
+    },
+    {
+     "date": "2026-11-22",
+     "day": {
+      "consumption_kwh": 4.3559,
+      "coverage_percent": 100,
+      "complete": true
+     },
+     "night": {
+      "consumption_kwh": 15.6394,
+      "coverage_percent": 100,
+      "complete": true
+     }
+    },
+    {
+     "date": "2026-11-23",
+     "day": {
+      "consumption_kwh": 3.4101,
+      "coverage_percent": 100,
+      "complete": true
+     },
+     "night": {
+      "consumption_kwh": 15.8593,
+      "coverage_percent": 100,
+      "complete": true
+     }
+    },
+    {
+     "date": "2026-11-24",
+     "day": {
+      "consumption_kwh": 4.4474,
+      "coverage_percent": 100,
+      "complete": true
+     },
+     "night": {
+      "consumption_kwh": 18.4437,
+      "coverage_percent": 100,
+      "complete": true
+     }
+    },
+    {
+     "date": "2026-11-25",
+     "day": {
+      "consumption_kwh": 3.8056,
+      "coverage_percent": 100,
+      "complete": true
+     },
+     "night": {
+      "consumption_kwh": 19.8154,
+      "coverage_percent": 100,
+      "complete": true
+     }
+    }
+   ]
+  },
+  "inverters": [
+   {
+    "inverter_id": 1,
+    "name": "127v",
+    "hourly_profile": {
+     "load_kwh": [
+      0.6093,
+      0.555,
+      0.5774,
+      0.5442,
+      0.6622,
+      0.4853,
+      0.4793,
+      0.5372,
+      0.5321,
+      0.574,
+      0.5674,
+      0.5528,
+      0.6198,
+      0.6053,
+      0.6379,
+      0.5684,
+      0.579,
+      0.5759,
+      0.6925,
+      0.8043,
+      0.846,
+      0.9103,
+      0.8173,
+      0.7109
+     ],
+     "solar_kwh": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "load_days": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+     ],
+     "solar_days": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+     ]
+    },
+    "day": {
+     "consumption_kwh": 3.5516,
+     "solar_kwh": 0,
+     "coverage_percent": 100,
+     "solar_coverage_percent": 100,
+     "complete_periods": 7,
+     "solar_complete_periods": 7
+    },
+    "night": {
+     "consumption_kwh": 11.4922,
+     "solar_kwh": 0,
+     "coverage_percent": 100,
+     "solar_coverage_percent": 100,
+     "complete_periods": 7,
+     "solar_complete_periods": 7
+    },
+    "daily_periods": [
+     {
+      "date": "2026-11-23",
+      "day": {
+       "consumption_kwh": 3.067,
+       "coverage_percent": 100,
+       "complete": true
+      },
+      "night": {
+       "consumption_kwh": 11.2716,
+       "coverage_percent": 100,
+       "complete": true
+      },
+      "solar_scenario": {
+       "day_window_yield_kwh_per_kwp": 2.6471,
+       "daylight_yield_kwh_per_kwp": 3.6819,
+       "daylight_consumption_kwh": 6.135,
+       "day_window_minimum_kwp": 1.159,
+       "daylight_load_coverage_complete": true,
+       "minimum_kwp_with_battery_recharge": 4.325,
+       "required_battery_recharge_dc_kwh": 9.728,
+       "required_battery_recharge_pv_kwh": 9.728,
+       "night_consumption_kwh": 11.2716,
+       "battery_usable_kwh": 9.728,
+       "battery_reserve_soc_percent": 5,
+       "battery_operator_soc_percent": null,
+       "charge_current_limit_a": 100,
+       "charge_current_limit_sources": [
+        "limite de carga FV do inversor",
+        "limite combinado de carga do inversor"
+       ],
+       "charge_power_limit_kw": 5.12,
+       "charge_current_limit_known": true,
+       "solar_profile_available": true
+      }
+     },
+     {
+      "date": "2026-11-24",
+      "day": {
+       "consumption_kwh": 4.0388,
+       "coverage_percent": 100,
+       "complete": true
+      },
+      "night": {
+       "consumption_kwh": 11.9293,
+       "coverage_percent": 100,
+       "complete": true
+      },
+      "solar_scenario": {
+       "day_window_yield_kwh_per_kwp": 2.6471,
+       "daylight_yield_kwh_per_kwp": 3.6819,
+       "daylight_consumption_kwh": 7.4433,
+       "day_window_minimum_kwp": 1.526,
+       "daylight_load_coverage_complete": true,
+       "minimum_kwp_with_battery_recharge": 4.682,
+       "required_battery_recharge_dc_kwh": 9.728,
+       "required_battery_recharge_pv_kwh": 9.728,
+       "night_consumption_kwh": 11.9293,
+       "battery_usable_kwh": 9.728,
+       "battery_reserve_soc_percent": 5,
+       "battery_operator_soc_percent": null,
+       "charge_current_limit_a": 100,
+       "charge_current_limit_sources": [
+        "limite de carga FV do inversor",
+        "limite combinado de carga do inversor"
+       ],
+       "charge_power_limit_kw": 5.12,
+       "charge_current_limit_known": true,
+       "solar_profile_available": true
+      }
+     },
+     {
+      "date": "2026-11-25",
+      "day": {
+       "consumption_kwh": 3.5079,
+       "coverage_percent": 100,
+       "complete": true
+      },
+      "night": {
+       "consumption_kwh": 10.7942,
+       "coverage_percent": 100,
+       "complete": true
+      },
+      "solar_scenario": {
+       "day_window_yield_kwh_per_kwp": 2.6471,
+       "daylight_yield_kwh_per_kwp": 3.6819,
+       "daylight_consumption_kwh": 6.7804,
+       "day_window_minimum_kwp": 1.325,
+       "daylight_load_coverage_complete": true,
+       "minimum_kwp_with_battery_recharge": 4.5,
+       "required_battery_recharge_dc_kwh": 9.728,
+       "required_battery_recharge_pv_kwh": 9.728,
+       "night_consumption_kwh": 10.7942,
+       "battery_usable_kwh": 9.728,
+       "battery_reserve_soc_percent": 5,
+       "battery_operator_soc_percent": null,
+       "charge_current_limit_a": 100,
+       "charge_current_limit_sources": [
+        "limite de carga FV do inversor",
+        "limite combinado de carga do inversor"
+       ],
+       "charge_power_limit_kw": 5.12,
+       "charge_current_limit_known": true,
+       "solar_profile_available": true
+      }
+     }
+    ],
+    "battery": {
+     "model": "FLA48100",
+     "quantity": 2,
+     "nominal_kwh": 10.24,
+     "usable_kwh": 9.728,
+     "unit_nominal_kwh": 5.12,
+     "recharge_10_to_100_dc_kwh": 9.728,
+     "recharge_10_to_100_pv_kwh": 9.728,
+     "minimum_soc_percent": 5,
+     "minimum_soc_is_estimated": true,
+     "minimum_soc_source": "estimada pela fração utilizável cadastrada",
+     "reserve_soc_percent_used": 5,
+     "operator_soc_percent": null,
+     "configured_max_dod": 0.95,
+     "effective_capacity_kwh": 10.24,
+     "charge_current_limit_a": 100,
+     "charge_current_limit_sources": [
+      "limite de carga FV do inversor",
+      "limite combinado de carga do inversor"
+     ],
+     "charge_current_limit_known": true,
+     "charge_power_limit_kw": 5.12,
+     "usable_fraction": 0.95,
+     "state_of_health_percent": null,
+     "topology_status": "valid",
+     "topology_operational": true,
+     "dc_ac_efficiency": 0.9,
+     "ac_dc_efficiency": 0.9,
+     "ac_dc_efficiency_configured": true,
+     "battery_discharge_efficiency": 1,
+     "battery_charge_efficiency": null,
+     "pv_to_battery_efficiency": null,
+     "pv_to_battery_efficiency_is_estimated": true,
+     "chemistry": "LiFePO4",
+     "warranty_years": 7,
+     "rated_cycle_life": 6000,
+     "rated_cycle_dod_percent": 95,
+     "parallel_connection_allowed": true,
+     "maximum_parallel_units": 15
+    },
+    "solar": {
+     "hourly_yield_kwh_per_kwp": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.0408,
+      0.1253,
+      0.2615,
+      0.3727,
+      0.4319,
+      0.487,
+      0.5053,
+      0.4998,
+      0.4155,
+      0.3077,
+      0.1778,
+      0.0567,
+      0.0001,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "registered_modules": 8,
+     "yield_kwh_per_kwp_day": 3.682,
+     "yield_source": "PVGIS · perfil horário histórico",
+     "profile_period": "2020–2023",
+     "day_window_yield_kwh_per_kwp": 2.64711,
+     "post_window_yield_kwh_per_kwp": 0.23454000000000003,
+     "daylight_start_hour": 6,
+     "daylight_end_hour": 17,
+     "daylight_consumption_kwh": 6.829114285714286,
+     "post_window_consumption_kwh": 1.1549142857142858,
+     "hourly_profile_available": true,
+     "hourly_load_coverage_complete": true,
+     "battery_energy_at_window_end_kwh": 9.728,
+     "installed_kwp": 3.68,
+     "module_wp_reference": 460,
+     "minimum_kwp_for_day_consumption": 1.342,
+     "minimum_kwp_with_battery_recharge": 4.515,
+     "recharge_energy_dc_kwh": 9.728,
+     "recharge_energy_pv_kwh": 9.728,
+     "recharge_energy_efficiency_known": false
+    },
+    "average_day_load_w": 591.9,
+    "average_night_load_w": 638.5
+   },
+   {
+    "inverter_id": 2,
+    "name": "220v",
+    "hourly_profile": {
+     "load_kwh": [
+      0.6202,
+      0.6128,
+      0.5741,
+      0.5271,
+      0.4131,
+      0.3482,
+      0.2829,
+      0.4554,
+      0.6315,
+      0.0524,
+      0.0688,
+      0.0745,
+      0.0752,
+      0.0669,
+      0.0566,
+      0.06,
+      0.2983,
+      0.0046,
+      0.1,
+      0.3338,
+      0.011,
+      0.0449,
+      0.2712,
+      0.3755
+     ],
+     "solar_kwh": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "load_days": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+     ],
+     "solar_days": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+     ]
+    },
+    "day": {
+     "consumption_kwh": 0.4019,
+     "solar_kwh": 0,
+     "coverage_percent": 100,
+     "solar_coverage_percent": 100,
+     "complete_periods": 7,
+     "solar_complete_periods": 7
+    },
+    "night": {
+     "consumption_kwh": 5.9569,
+     "solar_kwh": 0,
+     "coverage_percent": 100,
+     "solar_coverage_percent": 100,
+     "complete_periods": 7,
+     "solar_complete_periods": 7
+    },
+    "daily_periods": [
+     {
+      "date": "2026-11-23",
+      "day": {
+       "consumption_kwh": 0.3431,
+       "coverage_percent": 100,
+       "complete": true
+      },
+      "night": {
+       "consumption_kwh": 4.5877,
+       "coverage_percent": 100,
+       "complete": true
+      },
+      "solar_scenario": {
+       "day_window_yield_kwh_per_kwp": 2.6471,
+       "daylight_yield_kwh_per_kwp": 3.6819,
+       "daylight_consumption_kwh": 1.12,
+       "day_window_minimum_kwp": 0.13,
+       "daylight_load_coverage_complete": true,
+       "minimum_kwp_with_battery_recharge": 2.946,
+       "required_battery_recharge_dc_kwh": 9.728,
+       "required_battery_recharge_pv_kwh": 9.728,
+       "night_consumption_kwh": 4.5877,
+       "battery_usable_kwh": 9.728,
+       "battery_reserve_soc_percent": 5,
+       "battery_operator_soc_percent": null,
+       "charge_current_limit_a": 120,
+       "charge_current_limit_sources": [
+        "limite de carga FV do inversor",
+        "limite combinado de carga do inversor"
+       ],
+       "charge_power_limit_kw": 6.144,
+       "charge_current_limit_known": true,
+       "solar_profile_available": true
+      }
+     },
+     {
+      "date": "2026-11-24",
+      "day": {
+       "consumption_kwh": 0.4086,
+       "coverage_percent": 100,
+       "complete": true
+      },
+      "night": {
+       "consumption_kwh": 6.5144,
+       "coverage_percent": 100,
+       "complete": true
+      },
+      "solar_scenario": {
+       "day_window_yield_kwh_per_kwp": 2.6471,
+       "daylight_yield_kwh_per_kwp": 3.6819,
+       "daylight_consumption_kwh": 1.2476,
+       "day_window_minimum_kwp": 0.154,
+       "daylight_load_coverage_complete": true,
+       "minimum_kwp_with_battery_recharge": 2.981,
+       "required_battery_recharge_dc_kwh": 9.728,
+       "required_battery_recharge_pv_kwh": 9.728,
+       "night_consumption_kwh": 6.5144,
+       "battery_usable_kwh": 9.728,
+       "battery_reserve_soc_percent": 5,
+       "battery_operator_soc_percent": null,
+       "charge_current_limit_a": 120,
+       "charge_current_limit_sources": [
+        "limite de carga FV do inversor",
+        "limite combinado de carga do inversor"
+       ],
+       "charge_power_limit_kw": 6.144,
+       "charge_current_limit_known": true,
+       "solar_profile_available": true
+      }
+     },
+     {
+      "date": "2026-11-25",
+      "day": {
+       "consumption_kwh": 0.2977,
+       "coverage_percent": 100,
+       "complete": true
+      },
+      "night": {
+       "consumption_kwh": 9.0212,
+       "coverage_percent": 100,
+       "complete": true
+      },
+      "solar_scenario": {
+       "day_window_yield_kwh_per_kwp": 2.6471,
+       "daylight_yield_kwh_per_kwp": 3.6819,
+       "daylight_consumption_kwh": 3.9096,
+       "day_window_minimum_kwp": 0.112,
+       "daylight_load_coverage_complete": true,
+       "minimum_kwp_with_battery_recharge": 3.759,
+       "required_battery_recharge_dc_kwh": 9.728,
+       "required_battery_recharge_pv_kwh": 9.728,
+       "night_consumption_kwh": 9.0212,
+       "battery_usable_kwh": 9.728,
+       "battery_reserve_soc_percent": 5,
+       "battery_operator_soc_percent": null,
+       "charge_current_limit_a": 120,
+       "charge_current_limit_sources": [
+        "limite de carga FV do inversor",
+        "limite combinado de carga do inversor"
+       ],
+       "charge_power_limit_kw": 6.144,
+       "charge_current_limit_known": true,
+       "solar_profile_available": true
+      }
+     }
+    ],
+    "battery": {
+     "model": "FLA48100",
+     "quantity": 2,
+     "nominal_kwh": 10.24,
+     "usable_kwh": 9.728,
+     "unit_nominal_kwh": 5.12,
+     "recharge_10_to_100_dc_kwh": 9.728,
+     "recharge_10_to_100_pv_kwh": 9.728,
+     "minimum_soc_percent": 5,
+     "minimum_soc_is_estimated": true,
+     "minimum_soc_source": "estimada pela fração utilizável cadastrada",
+     "reserve_soc_percent_used": 5,
+     "operator_soc_percent": null,
+     "configured_max_dod": 0.95,
+     "effective_capacity_kwh": 10.24,
+     "charge_current_limit_a": 120,
+     "charge_current_limit_sources": [
+      "limite de carga FV do inversor",
+      "limite combinado de carga do inversor"
+     ],
+     "charge_current_limit_known": true,
+     "charge_power_limit_kw": 6.144,
+     "usable_fraction": 0.95,
+     "state_of_health_percent": null,
+     "topology_status": "valid",
+     "topology_operational": true,
+     "dc_ac_efficiency": 0.9,
+     "ac_dc_efficiency": 0.9,
+     "ac_dc_efficiency_configured": true,
+     "battery_discharge_efficiency": 1,
+     "battery_charge_efficiency": null,
+     "pv_to_battery_efficiency": null,
+     "pv_to_battery_efficiency_is_estimated": true,
+     "chemistry": "LiFePO4",
+     "warranty_years": 7,
+     "rated_cycle_life": 6000,
+     "rated_cycle_dod_percent": 95,
+     "parallel_connection_allowed": true,
+     "maximum_parallel_units": 15
+    },
+    "solar": {
+     "hourly_yield_kwh_per_kwp": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.0408,
+      0.1253,
+      0.2615,
+      0.3727,
+      0.4319,
+      0.487,
+      0.5053,
+      0.4998,
+      0.4155,
+      0.3077,
+      0.1778,
+      0.0567,
+      0.0001,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "registered_modules": 8,
+     "yield_kwh_per_kwp_day": 3.682,
+     "yield_source": "PVGIS · perfil horário histórico",
+     "profile_period": "2020–2023",
+     "day_window_yield_kwh_per_kwp": 2.64711,
+     "post_window_yield_kwh_per_kwp": 0.23454000000000003,
+     "daylight_start_hour": 6,
+     "daylight_end_hour": 17,
+     "daylight_consumption_kwh": 2.127014285714285,
+     "post_window_consumption_kwh": 0.30290000000000006,
+     "hourly_profile_available": true,
+     "hourly_load_coverage_complete": true,
+     "battery_energy_at_window_end_kwh": 9.274,
+     "installed_kwp": 3.68,
+     "module_wp_reference": 460,
+     "minimum_kwp_for_day_consumption": 0.152,
+     "minimum_kwp_with_battery_recharge": 3.226,
+     "recharge_energy_dc_kwh": 9.728,
+     "recharge_energy_pv_kwh": 9.728,
+     "recharge_energy_efficiency_known": false
+    },
+    "average_day_load_w": 67,
+    "average_night_load_w": 330.9
+   }
+  ]
+ },
+ "solar_potential": {
+  "installed_kwp": null,
+  "estimated_generation_kwh_per_day": null,
+  "registered_module_count": 0,
+  "reference_module_wp": null,
+  "annual_average_generation_kwh_per_kwp_day": null,
+  "current_month_generation_kwh_per_kwp_day": null,
+  "month": null,
+  "resource_source": null,
+  "resource_period": null,
+  "observed_average_day_consumption_kwh": 3.82,
+  "observed_average_day_generation_kwh": 0,
+  "possible_battery_charge_kwh_per_day": null,
+  "quality_days": 7,
+  "arrays": 0
+ },
+ "solar_recommendation_status": "single_inverter_required",
+ "generation_only_devices": []
+}

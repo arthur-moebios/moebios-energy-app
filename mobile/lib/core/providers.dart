@@ -158,6 +158,14 @@ final energyReportProvider = FutureProvider.autoDispose
       (ref, query) => ref.watch(apiClientProvider).energyReport(query),
     );
 
+/// Generation history of the on-grid devices of a plant (no inverter filter).
+final generationReportProvider = FutureProvider.autoDispose
+    .family<JsonMap, int>(
+      (ref, plantId) => ref
+          .watch(apiClientProvider)
+          .energyReport(ReportQuery.generation(plantId)),
+    );
+
 final inverterHistoryProvider = FutureProvider.autoDispose
     .family<JsonMap, HistoryQuery>(
       (ref, query) => ref

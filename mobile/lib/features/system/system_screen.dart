@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/app_widgets.dart';
+import '../../shared/energy_summary.dart';
 import '../../shared/formatters.dart';
 
 String _localizedEquipmentStatus(Object? value) =>
@@ -1033,6 +1034,7 @@ class _LiveEquipmentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final estimate = asJsonMap(inverter['battery_estimate']);
     final status = inverter['online'] == true;
+    final batteryFlow = batteryFlowReading(inverter);
     final soc = parseNumber(estimate['soc_percent']);
     final candidate =
         parseNumber(estimate['soc_candidate_percent']) ??
@@ -1087,22 +1089,10 @@ class _LiveEquipmentCard extends StatelessWidget {
                   'Consumo',
                   formatPower(inverter['ac_output_power']),
                 ),
-                _SmallMetric(
-                  'Tensão da bateria',
-                  formatValue(
-                    inverter['battery_voltage'],
-                    decimals: 2,
-                    suffix: ' V',
-                  ),
-                ),
-                _SmallMetric(
-                  'Corrente da bateria',
-                  formatValue(
-                    inverter['battery_current'],
-                    decimals: 1,
-                    suffix: ' A',
-                  ),
-                ),
+                if (batteryFlow != null) ...[
+                  _SmallMetric(batteryFlow.label, batteryFlow.value),
+                  _SmallMetric(batteryFlow.powerLabel, batteryFlow.powerValue),
+                ],
                 _SmallMetric('Carga da bateria', socLabel),
               ],
             ),

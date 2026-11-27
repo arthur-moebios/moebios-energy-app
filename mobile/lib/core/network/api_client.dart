@@ -132,6 +132,11 @@ class ApiClient {
   Future<JsonMap> unregisterPushDevice(String installationId) =>
       _delete('/notifications/devices/$installationId');
 
+  /// Asks the server to send a test notification to this account's devices
+  /// (only this installation when [installationId] is given).
+  Future<JsonMap> sendPushTest({String? installationId}) =>
+      _post('/notifications/test', {'installation_id': ?installationId});
+
   Future<JsonMap> energyReport(ReportQuery query) => _get(
     '/plants/${query.plantId}/reports/energy',
     queryParameters: {
@@ -141,7 +146,7 @@ class ApiClient {
       if (query.scale == 'date') 'date_mode': query.dateMode,
       'day_start_hour': query.dayStartHour,
       'day_end_hour': query.dayEndHour,
-      'inverter_id': query.inverterId,
+      'inverter_id': ?query.inverterId,
       'days': query.days,
       'summary_days': query.summaryDays,
     },

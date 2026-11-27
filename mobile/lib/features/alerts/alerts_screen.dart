@@ -5,6 +5,7 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/app_widgets.dart';
 import '../../shared/formatters.dart';
+import 'alert_presentation.dart';
 
 class AlertsScreen extends ConsumerWidget {
   const AlertsScreen({super.key});
@@ -28,6 +29,11 @@ class AlertsScreen extends ConsumerWidget {
       ),
       data: (data) {
         final events = asJsonMaps(data['events']);
+        // Names come from the dashboard that is already loaded for this plant;
+        // without it the events still read fine as "Inversor".
+        final names = inverterNamesFrom(
+          ref.watch(dashboardProvider(plantId)).asData?.value['inverters'],
+        );
         return RefreshIndicator(
           onRefresh: () => ref.refresh(eventsProvider(plantId).future),
           child: ListView(
@@ -65,7 +71,7 @@ class AlertsScreen extends ConsumerWidget {
                 ...events.map(
                   (event) => Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: _EventCard(event: event),
+                    child: _EventCard(event: event, inverterNames: names),
                   ),
                 ),
               const SizedBox(height: 8),
@@ -84,33 +90,19 @@ class AlertsScreen extends ConsumerWidget {
 }
 
 class _EventCard extends StatelessWidget {
-  const _EventCard({required this.event});
+  const _EventCard({required this.event, required this.inverterNames});
 
   final Map<String, dynamic> event;
+  final Map<int, String> inverterNames;
 
   @override
   Widget build(BuildContext context) {
-    final eventType = event['type']?.toString();
-    final title = switch (eventType) {
-      'source_change' => 'Fonte de energia alterada',
-      'online' || 'device_online' => 'Equipamento conectado',
-      'offline' || 'device_offline' => 'Equipamento sem comunicação',
-      'fault' || 'device_fault' => 'Falha informada pelo equipamento',
-      _ => 'Atualização do equipamento',
+    final alert = presentAlert(event, inverterNames: inverterNames);
+    final color = switch (alert.tone) {
+      AlertTone.alert => Theme.of(context).colorScheme.error,
+      AlertTone.ok => AppTheme.green,
+      AlertTone.neutral => AppTheme.purple,
     };
-    final from = _stateLabel(event['from_state']?.toString());
-    final to = _stateLabel(event['to_state']?.toString());
-    final detail = eventType == 'source_change' && (from != null || to != null)
-        ? '${from ?? 'Estado anterior não informado'} → ${to ?? 'Estado atual não informado'}'
-        : null;
-    final isFault =
-        eventType == 'fault' ||
-        eventType == 'device_fault' ||
-        eventType == 'offline' ||
-        eventType == 'device_offline';
-    final color = isFault
-        ? Theme.of(context).colorScheme.error
-        : AppTheme.green;
 
     return Card(
       child: Padding(
@@ -125,24 +117,27 @@ class _EventCard extends StatelessWidget {
                 color: color.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                isFault ? Icons.warning_amber_rounded : Icons.bolt_rounded,
-                color: color,
-              ),
+              child: Icon(alert.icon, color: color),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: Theme.of(context).textTheme.titleMedium),
-                  if (detail != null) ...[
+                  Text(
+                    alert.title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  if (alert.text.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text(detail, style: Theme.of(context).textTheme.bodyMedium),
+                    Text(
+                      alert.text,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                   ],
                   const SizedBox(height: 5),
                   Text(
-                    'Inversor ${event['inverter_id'] ?? ''} · ${formatTimestamp(event['ts_epoch'] ?? event['ts'])}',
+                    '${alert.inverterLabel} · ${formatTimestamp(event['ts_epoch'] ?? event['ts'])}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -155,14 +150,4 @@ class _EventCard extends StatelessWidget {
       ),
     );
   }
-
-  String? _stateLabel(String? state) => switch (state?.toLowerCase()) {
-    'grid' => 'Rede elétrica',
-    'battery' => 'Bateria',
-    'solar' => 'Solar',
-    'line' => 'Rede elétrica',
-    'none' || 'unknown' => 'Sem informação',
-    null || '' => null,
-    _ => 'Estado atualizado',
-  };
 }

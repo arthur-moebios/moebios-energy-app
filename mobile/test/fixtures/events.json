@@ -1,0 +1,94 @@
+{
+ "events": [
+  {
+   "id": 165,
+   "inverter_id": 1,
+   "ts_epoch": 1795739652.8572,
+   "type": "battery_level",
+   "from_state": "50",
+   "to_state": "50",
+   "detail": "Bateria em 50% — autonomia de ~6 h. Evite ligar aparelhos de alto consumo."
+  },
+  {
+   "id": 164,
+   "inverter_id": 2,
+   "ts_epoch": 1795733764.8629,
+   "type": "battery_level",
+   "from_state": "50",
+   "to_state": "50",
+   "detail": "Bateria em 50% — autonomia de ~4 h 54 min. Evite ligar aparelhos de alto consumo."
+  },
+  {
+   "id": 163,
+   "inverter_id": 2,
+   "ts_epoch": 1795713760.1435,
+   "type": "grid_lost",
+   "from_state": "grid",
+   "to_state": "battery",
+   "detail": "a energia da rede caiu. Bateria em 100%, autonomia estimada de mais de 24 h com o consumo atual (4 W)."
+  },
+  {
+   "id": 162,
+   "inverter_id": 1,
+   "ts_epoch": 1795713757.3014,
+   "type": "grid_lost",
+   "from_state": "grid",
+   "to_state": "battery",
+   "detail": "a energia da rede caiu. Bateria em 100%, autonomia estimada de 21 h 30 min com o consumo atual (406 W)."
+  },
+  {
+   "id": 161,
+   "inverter_id": 1,
+   "ts_epoch": 1795711813.4245,
+   "type": "grid_restored",
+   "from_state": "battery",
+   "to_state": "grid",
+   "detail": "a energia voltou após menos de 1 min. Bateria em 99%, recarregando."
+  },
+  {
+   "id": 159,
+   "inverter_id": 2,
+   "ts_epoch": 1795709500.0102,
+   "type": "grid_restored",
+   "from_state": "battery",
+   "to_state": "grid",
+   "detail": "a energia voltou após 1 min. Bateria em 100%."
+  },
+  {
+   "id": 170,
+   "inverter_id": 1,
+   "ts_epoch": 1795740000.0,
+   "type": "battery_critical",
+   "from_state": "20",
+   "to_state": "18",
+   "detail": "Bateria em estado crítico (18%) — reduza o consumo agora."
+  },
+  {
+   "id": 171,
+   "inverter_id": 2,
+   "ts_epoch": 1795741000.0,
+   "type": "battery_full",
+   "from_state": "99",
+   "to_state": "100",
+   "detail": "Bateria carregada (100%)."
+  },
+  {
+   "id": 172,
+   "inverter_id": 1,
+   "ts_epoch": 1795742000.0,
+   "type": "high_load",
+   "from_state": null,
+   "to_state": null,
+   "detail": "Consumo muito alto — 91% da capacidade do inversor. Desligue algum aparelho para evitar desligamento."
+  },
+  {
+   "id": 173,
+   "inverter_id": 1,
+   "ts_epoch": 1795743000.0,
+   "type": "source_change",
+   "from_state": "grid",
+   "to_state": "battery",
+   "detail": "Inversor mudou de rede para bateria."
+  }
+ ]
+}

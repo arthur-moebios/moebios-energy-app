@@ -20,6 +20,30 @@ enum PushSetupResult {
   failed,
 }
 
+enum PushTestResult {
+  sent,
+  noDevice,
+  rateLimited,
+  serviceUnavailable,
+  reauthorizationRequired,
+  failed,
+}
+
+/// What the person reads after tapping "Enviar alerta de teste".
+String pushTestMessage(PushTestResult result) => switch (result) {
+  PushTestResult.sent =>
+    'Alerta de teste enviado. Ele deve aparecer em alguns segundos.',
+  PushTestResult.rateLimited =>
+    'Aguarde um minuto antes de enviar outro teste.',
+  PushTestResult.noDevice =>
+    'Nenhum aparelho recebeu o teste. Desative e ative os alertas de novo.',
+  PushTestResult.serviceUnavailable =>
+    'O serviço de notificações ainda não foi configurado.',
+  PushTestResult.reauthorizationRequired =>
+    'Entre novamente para liberar esta função.',
+  PushTestResult.failed => 'Não foi possível enviar o teste. Tente de novo.',
+};
+
 class PushPreferenceStatus {
   const PushPreferenceStatus({
     required this.canEnable,
@@ -177,6 +201,28 @@ class PushNotificationService {
           : PushSetupResult.failed;
     } catch (_) {
       return PushSetupResult.failed;
+    }
+  }
+
+  /// Asks the server for a test alert on this installation. The server only
+  /// ever sends to devices registered by the signed-in account.
+  Future<PushTestResult> sendTest() async {
+    try {
+      final installationId = await _secureStorage.read(key: _installationIdKey);
+      final result = await _apiClient.sendPushTest(
+        installationId: installationId,
+      );
+      final sent = int.tryParse('${result['sent']}') ?? 0;
+      return sent > 0 ? PushTestResult.sent : PushTestResult.noDevice;
+    } on DioException catch (error) {
+      return switch (error.response?.statusCode) {
+        429 => PushTestResult.rateLimited,
+        503 => PushTestResult.serviceUnavailable,
+        403 || 401 => PushTestResult.reauthorizationRequired,
+        _ => PushTestResult.failed,
+      };
+    } catch (_) {
+      return PushTestResult.failed;
     }
   }
 

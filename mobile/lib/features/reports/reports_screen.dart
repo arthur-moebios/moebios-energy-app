@@ -8,7 +8,11 @@ import '../../core/network/report_query.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/app_widgets.dart';
+import '../../shared/battery_forecast.dart';
+import '../../shared/energy_summary.dart';
 import '../../shared/formatters.dart';
+import 'growatt/growatt_report_models.dart';
+import 'growatt/growatt_report_section.dart';
 import 'modes/modes_section.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
@@ -71,6 +75,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       ),
       data: (dashboardData) {
         final inverters = asJsonMaps(dashboardData['inverters']);
+        if (inverters.isEmpty &&
+            asJsonMaps(dashboardData['generation_devices']).isNotEmpty) {
+          return _generationOnlyReports(context, plantId);
+        }
         if (inverters.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(20),
@@ -164,8 +172,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       onRetry: () =>
                           ref.invalidate(energyReportProvider(request)),
                     ),
-                    data: (report) =>
+                    data: (report) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         _report(context, report, inverters, chosenInverter),
+                        ..._generationSection(report),
+                      ],
+                    ),
                   ),
           ],
         );
@@ -176,6 +189,74 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               )
             : list;
       },
+    );
+  }
+
+  /// Growatt on-grid history shown under the report, like the web panel.
+  List<Widget> _generationSection(Map<String, dynamic> report) {
+    final devices = GrowattDeviceReport.parseDevices(
+      report['generation_only_devices'],
+    );
+    if (devices.isEmpty) {
+      return const [];
+    }
+    return [const SizedBox(height: 26), GrowattReportSection(devices: devices)];
+  }
+
+  /// Plants with only an on-grid inverter have no inverter to pick: the whole
+  /// screen is the generation history.
+  Widget _generationOnlyReports(BuildContext context, int plantId) {
+    final report = ref.watch(generationReportProvider(plantId));
+    return RefreshIndicator(
+      onRefresh: () => ref.refresh(generationReportProvider(plantId).future),
+      child: ListView(
+        key: const PageStorageKey('mobile-reports-generation'),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 30),
+        children: [
+          Text(
+            'RELATÓRIOS',
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              letterSpacing: 2,
+              color: AppTheme.green,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            'Quanto o sol gerou.',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Cada número vem das leituras guardadas do seu inversor.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 18),
+          report.when(
+            loading: () => const LoadingPanel(),
+            error: (error, stackTrace) => ErrorPanel(
+              error: error,
+              onRetry: () => ref.invalidate(generationReportProvider(plantId)),
+            ),
+            data: (data) {
+              final devices = GrowattDeviceReport.parseDevices(
+                data['generation_only_devices'],
+              );
+              if (devices.isEmpty) {
+                return const EmptyPanel(
+                  title: 'Ainda sem leituras',
+                  message: 'Assim que o inversor enviar a primeira leitura, o histórico de geração aparece aqui.',
+                  icon: Icons.wb_sunny_outlined,
+                );
+              }
+              return GrowattReportSection(devices: devices);
+            },
+          ),
+        ],
+      ),
     );
   }
 
@@ -683,7 +764,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   ) {
     final config = asJsonMap(inverter['battery_config']);
     final estimate = asJsonMap(inverter['battery_estimate']);
-    final measurements = asJsonMap(inverter['measurements']);
     final autonomy =
         asJsonMaps(report['autonomy'])
             .where((item) => '${item['inverter_id']}' == '${inverter['id']}')
@@ -711,7 +791,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         parseNumber(config['nominal_kwh']);
     final usable = parseNumber(estimate['usable_kwh']);
     final available = parseNumber(estimate['available_kwh_ac']);
-    final autonomyHours = parseNumber(estimate['estimated_hours']);
+    final runtime = runtimeForecastView(estimate);
+    final batteryFlow = batteryFlowReading(inverter);
+    final forecast = asJsonMap(estimate['forecast']);
     final selectedNightKwh =
         parseNumber(selectedCycle['night_consumption_kwh']) ??
         parseNumber(night?['consumption_kwh']);
@@ -806,38 +888,23 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   note: 'Estimativa após perdas de conversão',
                   tint: AppTheme.orange,
                 ),
-              if (autonomyHours != null)
+              if (runtime != null)
                 MetricTile(
-                  label: 'Autonomia indicativa',
-                  value: '${formatValue(autonomyHours, decimals: 1)} h',
+                  label: 'Autonomia agora',
+                  value: runtime.headline,
                   icon: Icons.schedule_rounded,
-                  note: 'Com consumo médio recente',
+                  note: [?runtime.until, runtime.basis].join('\n'),
+                  noteMaxLines: 3,
                   tint: AppTheme.green,
                 ),
-              MetricTile(
-                label: 'Tensão da bateria',
-                value: formatValue(
-                  inverter['battery_voltage'] ??
-                      measurements['battery_voltage'],
-                  decimals: 2,
-                  suffix: ' V',
+              if (batteryFlow != null)
+                MetricTile(
+                  label: batteryFlow.label,
+                  value: batteryFlow.value,
+                  icon: Icons.electric_meter_outlined,
+                  note: batteryFlow.note,
+                  tint: AppTheme.purple,
                 ),
-                icon: Icons.bolt_rounded,
-                note: 'Leitura mais recente',
-                tint: AppTheme.green,
-              ),
-              MetricTile(
-                label: 'Corrente da bateria',
-                value: formatValue(
-                  inverter['battery_current'] ??
-                      measurements['battery_current'],
-                  decimals: 1,
-                  suffix: ' A',
-                ),
-                icon: Icons.electric_meter_outlined,
-                note: 'Leitura mais recente',
-                tint: AppTheme.purple,
-              ),
             ];
             return Wrap(
               spacing: spacing,
@@ -848,6 +915,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             );
           },
         ),
+        const SizedBox(height: 14),
+        if (BatteryForecastCard.hasContent(forecast))
+          BatteryForecastCard(forecast: forecast)
+        else if (runtime != null)
+          _RuntimeFallbackCard(runtime: runtime, estimate: estimate),
         const SizedBox(height: 18),
         SectionHeading('Consumo no período escolhido'),
         Row(
@@ -906,7 +978,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'A carga e a autonomia informam a origem do cálculo. A leitura do sistema de gerenciamento da bateria ainda está em validação; a tensão, sozinha, não confirma a porcentagem de carga.',
+          'A carga e a autonomia informam a origem do cálculo. A autonomia usa o consumo de agora, o consumo próprio do inversor e a reserva da bateria.',
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
@@ -1857,4 +1929,53 @@ class _FactLine extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Shown when the server has no forecast text: the runtime of right now and
+/// where the SoC comes from.
+class _RuntimeFallbackCard extends StatelessWidget {
+  const _RuntimeFallbackCard({required this.runtime, required this.estimate});
+
+  final RuntimeForecastView runtime;
+  final Map<String, dynamic> estimate;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final socMessage = asJsonMap(
+      estimate['soc_validation'],
+    )['message']?.toString();
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.green.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Autonomia indicativa agora',
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppTheme.green,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            runtime.webLine,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            [runtime.basis, ?socMessage].join('. '),
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
 }
