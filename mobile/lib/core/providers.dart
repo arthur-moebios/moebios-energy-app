@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/alerts/alerts_screen.dart';
 import '../features/auth/login_screen.dart';
+import '../features/dashboard/battery_cycle_models.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -165,6 +166,63 @@ final generationReportProvider = FutureProvider.autoDispose
           .watch(apiClientProvider)
           .energyReport(ReportQuery.generation(plantId)),
     );
+
+/// One battery cycle (16h→16h) of a plant; a null date asks for the last
+/// complete one.
+final batteryCycleProvider = FutureProvider.autoDispose
+    .family<BatteryCycle, BatteryCycleQuery>(
+      (ref, query) async => BatteryCycle.fromJson(
+        await ref
+            .watch(apiClientProvider)
+            .batteryCycle(query.plantId, date: query.date),
+      ),
+    );
+
+class BatteryCycleQuery {
+  const BatteryCycleQuery(this.plantId, [this.date]);
+
+  final int plantId;
+
+  /// yyyy-MM-dd of the cycle's start, or null for the last complete cycle.
+  final String? date;
+
+  @override
+  bool operator ==(Object other) =>
+      other is BatteryCycleQuery &&
+      other.plantId == plantId &&
+      other.date == date;
+
+  @override
+  int get hashCode => Object.hash(plantId, date);
+}
+
+/// Asks Relatórios to open on a given battery cycle. The dashboard sets it
+/// and goes to `/reports`; the screen applies it once and clears it.
+final reportsLaunchProvider =
+    NotifierProvider<ReportsLaunchNotifier, ReportsLaunch?>(
+      ReportsLaunchNotifier.new,
+    );
+
+class ReportsLaunch {
+  const ReportsLaunch({required this.date, this.inverterId});
+
+  /// yyyy-MM-dd of the cycle's start (`date_mode=battery_cycle`).
+  final String date;
+  final int? inverterId;
+}
+
+class ReportsLaunchNotifier extends Notifier<ReportsLaunch?> {
+  @override
+  ReportsLaunch? build() => null;
+
+  void open(ReportsLaunch launch) {
+    state = launch;
+  }
+
+  void clear() {
+    state = null;
+  }
+}
 
 final inverterHistoryProvider = FutureProvider.autoDispose
     .family<JsonMap, HistoryQuery>(

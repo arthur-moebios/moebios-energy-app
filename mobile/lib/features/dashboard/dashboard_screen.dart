@@ -8,6 +8,7 @@ import '../../shared/app_widgets.dart';
 import '../../shared/battery_forecast.dart';
 import '../../shared/energy_summary.dart';
 import '../../shared/formatters.dart';
+import 'battery_cycle_card.dart';
 import 'on_grid_card.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -46,7 +47,10 @@ class DashboardScreen extends ConsumerWidget {
         final generationDevices = asJsonMaps(data['generation_devices']);
         final serverTime = parseNumber(data['server_time']);
         return RefreshIndicator(
-          onRefresh: () => ref.refresh(dashboardProvider(plantId).future),
+          onRefresh: () {
+            ref.invalidate(batteryCycleProvider);
+            return ref.refresh(dashboardProvider(plantId).future);
+          },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -77,7 +81,10 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                   IconButton.filledTonal(
                     tooltip: 'Atualizar leituras',
-                    onPressed: () => ref.invalidate(dashboardProvider(plantId)),
+                    onPressed: () {
+                      ref.invalidate(batteryCycleProvider);
+                      ref.invalidate(dashboardProvider(plantId));
+                    },
                     icon: const Icon(Icons.refresh_rounded),
                   ),
                 ],
@@ -90,6 +97,11 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 20),
+              if (inverters.isNotEmpty)
+                BatteryCycleCard(
+                  key: ValueKey('battery-cycle-$plantId'),
+                  plantId: plantId,
+                ),
               if (inverters.isEmpty && generationDevices.isEmpty)
                 const EmptyPanel(
                   title: 'Nenhum inversor cadastrado',

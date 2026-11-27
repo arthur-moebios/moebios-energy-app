@@ -37,6 +37,40 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   String get _selectedDate => DateFormat('yyyy-MM-dd').format(_date);
 
+  @override
+  void initState() {
+    super.initState();
+    // The dashboard may ask for a battery cycle before this tab exists (the
+    // tab is built on first visit) or while it is alive; handle both.
+    final pending = ref.read(reportsLaunchProvider);
+    if (pending != null) {
+      _applyLaunch(pending);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(reportsLaunchProvider.notifier).clear();
+        }
+      });
+    }
+    ref.listenManual(reportsLaunchProvider, (previous, next) {
+      if (next == null) {
+        return;
+      }
+      setState(() => _applyLaunch(next));
+      ref.read(reportsLaunchProvider.notifier).clear();
+    });
+  }
+
+  /// Opens the "Bateria" section on the `battery_cycle` of [launch].
+  void _applyLaunch(ReportsLaunch launch) {
+    final date = DateTime.tryParse(launch.date);
+    if (date != null) {
+      _date = DateTime(date.year, date.month, date.day);
+    }
+    _inverterId = launch.inverterId ?? _inverterId;
+    _reportSection = 'battery';
+    _dateMode = 'battery_cycle';
+  }
+
   Future<void> _chooseDate() async {
     final selected = await showDatePicker(
       context: context,

@@ -66,6 +66,13 @@ class ApiClient {
     queryParameters: {'period': period},
   );
 
+  /// Stats of one 16h→16h battery cycle (Brasília time). Without [date] the
+  /// server answers with the last complete cycle.
+  Future<JsonMap> batteryCycle(int plantId, {String? date}) => _get(
+    '/plants/$plantId/reports/battery-cycle',
+    queryParameters: {'date': ?date},
+  );
+
   Future<JsonMap> modes(
     int plantId,
     int inverterId, {

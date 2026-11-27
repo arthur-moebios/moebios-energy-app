@@ -1,15 +1,35 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moebios_mobile/core/providers.dart';
+import 'package:moebios_mobile/features/dashboard/battery_cycle_models.dart';
 import 'package:moebios_mobile/features/dashboard/dashboard_screen.dart';
 
 import 'support.dart';
 
-Widget _screen(Map<String, dynamic> data, {int plantId = 1}) => app(
+/// An older server: the battery-cycle route does not exist (404), so the
+/// card stays hidden and the rest of the screen is what is under test.
+Future<BatteryCycle> _noCycleRoute() async {
+  final options = RequestOptions(path: '/plants/1/reports/battery-cycle');
+  throw DioException(
+    requestOptions: options,
+    type: DioExceptionType.badResponse,
+    response: Response<Object?>(requestOptions: options, statusCode: 404),
+  );
+}
+
+Widget _screen(
+  Map<String, dynamic> data, {
+  int plantId = 1,
+  Future<BatteryCycle> Function()? cycle,
+}) => app(
   const DashboardScreen(),
   overrides: [
     selectedPlantProvider.overrideWith(() => FixedPlant(plantId)),
     dashboardProvider(plantId).overrideWith((ref) async => data),
+    batteryCycleProvider.overrideWith(
+      (ref, query) => (cycle ?? _noCycleRoute)(),
+    ),
   ],
 );
 
@@ -95,6 +115,64 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('battery cycle card sits above the inverters', (tester) async {
+    useNarrowPhone(tester, height: 8000);
+    addTearDown(tester.view.reset);
+    // The dashboard uses the device clock: yesterday in Brasília (UTC-3).
+    final yesterday = DateTime.now().toUtc().subtract(
+      const Duration(hours: 27),
+    );
+    final cycleDate =
+        '${yesterday.year}-${yesterday.month.toString().padLeft(2, '0')}-'
+        '${yesterday.day.toString().padLeft(2, '0')}';
+    await tester.pumpWidget(
+      _screen(
+        _hybridNow(),
+        cycle: () async => BatteryCycle.fromJson({
+          'cycle_date': cycleDate,
+          'label': '25/11 16h → 26/11 16h',
+          'complete': true,
+          'previous_date': '2026-11-24',
+          'next_date': null,
+          'inverters': [
+            {
+              'inverter_id': 1,
+              'name': 'Casa 127 V',
+              'usage': 'grid_only',
+              'grid_connected': {'consumption_kwh': 11.2, 'charged_kwh': 0.7},
+            },
+          ],
+          'totals': {},
+        }),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Bateria · ciclo de ontem'), findsOneWidget);
+    expect(find.text('Consumo 11,2 kWh · Carregou 0,7 kWh'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('battery-cycle-card'))).dy,
+      lessThan(tester.getTopLeft(find.text('COMO ESTÁ A ENERGIA').first).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('without the route the card is hidden and the rest stays', (
+    tester,
+  ) async {
+    useNarrowPhone(tester, height: 8000);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_screen(_hybridNow()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byKey(const ValueKey('battery-cycle-card')), findsNothing);
+    expect(find.text('Bateria · ciclo de ontem'), findsNothing);
+    expect(find.text('Sua casa está usando a bateria.'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('an empty plant still explains what is missing', (tester) async {
     await tester.pumpWidget(
