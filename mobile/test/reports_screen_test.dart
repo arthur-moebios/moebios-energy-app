@@ -195,8 +195,17 @@ void main() {
         for (final tab in ['Simulações', 'Bateria']) {
           await tester.tap(find.text(tab));
           await tester.pumpAndSettle();
-          expect(find.text('HORAS DE SOL'), findsOneWidget, reason: tab);
-          expect(find.text('RESTO DO DIA'), findsOneWidget, reason: tab);
+          // Simulações in boxes of its own, Bateria in the title of the window.
+          expect(
+            find.text(tab == 'Bateria' ? 'HORAS DE SOL' : 'Horas de sol'),
+            findsOneWidget,
+            reason: tab,
+          );
+          expect(
+            find.text(tab == 'Bateria' ? 'RESTO DO DIA' : 'Resto do dia'),
+            findsOneWidget,
+            reason: tab,
+          );
           for (final old in [
             'Complementar',
             'NOITE',
@@ -211,11 +220,6 @@ void main() {
           }
           expect(tester.takeException(), isNull);
         }
-        // The hours of sun are chosen with the words of the website.
-        await tester.tap(find.text('Simulações'));
-        await tester.pumpAndSettle();
-        expect(find.text('Início das horas de sol'), findsOneWidget);
-        expect(find.text('Fim das horas de sol'), findsOneWidget);
       },
     );
 

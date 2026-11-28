@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/app_widgets.dart';
+import '../common/inverter_picker.dart';
 import '../day/day_style.dart';
 import 'battery_view_cards.dart';
 import 'battery_view_models.dart';
@@ -233,12 +234,18 @@ class _BatteryViewState extends ConsumerState<BatteryView> {
           ),
           if (data.inverters.length > 1) ...[
             const SizedBox(height: 6),
-            ReportSegmented(
+            InverterPicker(
+              keyPrefix: 'battery',
               semanticsLabel: 'Escolha o inversor',
-              labels: [for (final item in data.inverters) item.name],
-              selected: data.inverters.indexOf(inverter),
-              onSelected: (index) {
-                final id = data.inverters[index].id;
+              inverters: [
+                for (final item in data.inverters)
+                  (id: item.id, name: item.name),
+              ],
+              inverterId: inverter.id,
+              onChanged: (id) {
+                if (id == null) {
+                  return;
+                }
                 setState(() {
                   _ownInverterId = id;
                   _resetCursors();

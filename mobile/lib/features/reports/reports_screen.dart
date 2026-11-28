@@ -23,6 +23,8 @@ import 'outlook/solar_outlook_view.dart';
 import 'planning/planning_controls.dart';
 import 'planning/planning_models.dart';
 import 'planning/planning_report.dart';
+import 'simulations/simulation_controls.dart';
+import 'simulations/simulation_models.dart';
 import 'simulations/simulation_report.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
@@ -50,6 +52,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   /// The same for Planejamento: one inverter first, the whole plant on ask.
   bool _planningWhole = false;
+
+  /// And Simulações: one inverter first, the whole plant on ask.
+  bool _simulationWhole = false;
+
+  /// What was typed in Simulações: how many panels in all ("" is the
+  /// recommended number) and the hours the battery has to last; and the switch
+  /// of "E se eu mudar as placas?" (the one of "Quantas placas dariam conta?"
+  /// is [_includeBatteryRecharge]).
+  String _simCountRaw = '';
+  String _simHoursRaw = '16';
+  bool _simRecharge = false;
   bool _includeBatteryRecharge = true;
 
   /// A day chosen from the Bateria tab ("Ver esse dia"), opened in Meu dia.
@@ -178,6 +191,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         }
         final isHistory = _reportSection == 'history';
         final isPlanning = _reportSection == 'planning';
+        final isSimulation = _reportSection == 'simulation';
         final request = ReportQuery(
           plantId: plantId,
           // The planning summary covers every inverter of the plant whatever
@@ -187,17 +201,27 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               ? (_wholePlant ? null : chosenInverter)
               : isPlanning
               ? null
+              : isSimulation
+              ? (_simulationWhole ? null : chosenInverter)
               : chosenInverter,
           date: _selectedDate,
           dateMode: _dateMode,
           dayStartHour: _dayStartHour,
           dayEndHour: _dayEndHour,
-          scale: isHistory ? _historyScale : 'date',
-          days: switch (_historyScale) {
-            'hour' || 'date' => 1,
-            'month' || 'year' => 365,
-            _ => 7,
-          },
+          // Simulações works from the last 7 days (the averages of the sun
+          // hours and of the rest of the day, and the sun of the month).
+          scale: isHistory
+              ? _historyScale
+              : isSimulation
+              ? 'day'
+              : 'date',
+          days: isSimulation
+              ? 7
+              : switch (_historyScale) {
+                  'hour' || 'date' => 1,
+                  'month' || 'year' => 365,
+                  _ => 7,
+                },
           summaryDays: _summaryDays,
         );
 
@@ -233,6 +257,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   ? 'O consumo da casa.'
                   : isPlanning
                   ? 'O consumo e as placas.'
+                  : isSimulation
+                  ? 'E se eu mudar o sistema?'
                   : 'Consumo, do seu jeito.',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
@@ -248,6 +274,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   ? 'Quanto a casa gastou, hora a hora ou dia a dia, e quanto disso foi nas horas de sol.'
                   : isPlanning
                   ? 'Quanto a casa gasta nas horas de sol e no resto do dia, e quantas placas dariam conta.'
+                  : isSimulation
+                  ? 'Escolha o inversor, mexa nos números e veja o que muda logo abaixo. Nada aqui altera o seu cadastro.'
                   : 'Escolha um equipamento e um dia. Cada número vem das leituras gravadas.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -267,6 +295,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   updated: updatedText(
                     ref.watch(energyReportProvider(request)).value,
                   ),
+                )
+              else if (isSimulation)
+                _simulationControls(
+                  inverters,
+                  chosenInverter,
+                  ref.watch(energyReportProvider(request)).value,
                 )
               else if (isPlanning)
                 _planningControls(
@@ -513,32 +547,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               },
             ),
           ],
-          if (_reportSection != 'battery' && _reportSection != 'modes') ...[
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _hourDropdown(
-                    context,
-                    'Início das horas de sol',
-                    _dayStartHour,
-                    List.generate(9, (index) => index + 6),
-                    _setDayStart,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _hourDropdown(
-                    context,
-                    'Fim das horas de sol',
-                    _dayEndHour,
-                    List.generate(9, (index) => index + 12),
-                    _setDayEnd,
-                  ),
-                ),
-              ],
-            ),
-          ],
         ],
       ),
     ),
@@ -559,6 +567,50 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       _dayStartHour = math.max(6, value - 3);
     }
   });
+
+  /// The choices of Simulações, in the words of the website.
+  SimulationInputs _simulationInputs(int chosenInverter) => SimulationInputs(
+    inverterId: _simulationWhole ? null : chosenInverter,
+    countRaw: _simCountRaw,
+    panelWatts: _moduleWp,
+    simRecharge: _simRecharge,
+    planRecharge: _includeBatteryRecharge,
+    hoursRaw: _simHoursRaw,
+  );
+
+  Widget _simulationControls(
+    List<Map<String, dynamic>> inverters,
+    int chosenInverter,
+    Map<String, dynamic>? answer,
+  ) => SimulationControls(
+    windowsText: planningWindowsOf(answer),
+    model: answer == null
+        ? null
+        : SimulationModel.fromReport(answer, _simulationInputs(chosenInverter)),
+    inverters: [
+      for (final inverter in inverters)
+        (
+          id: int.tryParse('${inverter['id']}') ?? 0,
+          name: _inverterLabel(inverter),
+        ),
+    ],
+    inverterId: _simulationWhole ? null : chosenInverter,
+    countRaw: _simCountRaw,
+    hoursRaw: _simHoursRaw,
+    panelWatts: _moduleWp,
+    dayStartHour: _dayStartHour,
+    dayEndHour: _dayEndHour,
+    onInverter: (value) => setState(() {
+      _simulationWhole = value == null;
+      if (value != null) {
+        _inverterId = value;
+      }
+    }),
+    onCount: (value) => setState(() => _simCountRaw = value),
+    onHours: (value) => setState(() => _simHoursRaw = value),
+    onPanelWatts: (value) => setState(() => _moduleWp = value),
+    onOpenPlanning: () => setState(() => _openSection('planning')),
+  );
 
   /// The choices of Planejamento, in the words of the website.
   Widget _planningControls(
@@ -638,6 +690,34 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         : AppTheme.green;
   }
 
+  /// Opens a tab of Relatórios (call it inside `setState`).
+  void _openSection(String value) {
+    _reportSection = value;
+    _cycleOnTop = false;
+    if (value == 'day') {
+      _dayDate = null;
+      _dayInverterId = null;
+    }
+    if (value == 'battery' && _dateMode == 'day') {
+      _dateMode = 'battery_cycle';
+    }
+    if (value != 'battery') {
+      _dateMode = 'day';
+    }
+    if (value != 'history') {
+      _wholePlant = false;
+    }
+    if (value != 'planning') {
+      _planningWhole = false;
+    }
+    if (value != 'simulation') {
+      _simulationWhole = false;
+    }
+    if (value == 'history' && _historyScale != 'date') {
+      _historyScale = 'date';
+    }
+  }
+
   Widget _reportSections(BuildContext context) => Wrap(
     spacing: 8,
     runSpacing: 8,
@@ -658,29 +738,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             label: Text(label),
             onSelected: (selected) {
               if (selected) {
-                setState(() {
-                  _reportSection = value;
-                  _cycleOnTop = false;
-                  if (value == 'day') {
-                    _dayDate = null;
-                    _dayInverterId = null;
-                  }
-                  if (value == 'battery' && _dateMode == 'day') {
-                    _dateMode = 'battery_cycle';
-                  }
-                  if (value != 'battery') {
-                    _dateMode = 'day';
-                  }
-                  if (value != 'history') {
-                    _wholePlant = false;
-                  }
-                  if (value != 'planning') {
-                    _planningWhole = false;
-                  }
-                  if (value == 'history' && _historyScale != 'date') {
-                    _historyScale = 'date';
-                  }
-                });
+                setState(() => _openSection(value));
               }
             },
             selectedColor: _accent(context).withValues(alpha: 0.16),
@@ -690,28 +748,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ),
           );
         }).toList(),
-  );
-
-  Widget _hourDropdown(
-    BuildContext context,
-    String label,
-    int value,
-    List<int> options,
-    ValueChanged<int> onChanged,
-  ) => DropdownButtonFormField<int>(
-    initialValue: value,
-    decoration: InputDecoration(
-      labelText: label,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-    ),
-    items: options
-        .map((hour) => DropdownMenuItem(value: hour, child: Text('${hour}h')))
-        .toList(),
-    onChanged: (hour) {
-      if (hour != null) {
-        onChanged(hour);
-      }
-    },
   );
 
   Widget _report(
@@ -727,14 +763,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         (selectedInverter['nickname']?.toString().trim().isNotEmpty ?? false)
         ? selectedInverter['nickname'].toString()
         : selectedInverter['name']?.toString() ?? 'Inversor';
-    final summaryList = asJsonMaps(
-      asJsonMap(report['planning_summary'])['inverters'],
-    );
-    final summary =
-        summaryList
-            .where((item) => '${item['inverter_id']}' == '$inverterId')
-            .firstOrNull ??
-        (summaryList.isNotEmpty ? summaryList.first : <String, dynamic>{});
 
     if (_reportSection == 'history') {
       return HistoryReport(
@@ -765,45 +793,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       );
     }
 
-    final periods = asJsonMaps(report['periods']);
-    final dayPeriod = periods
-        .where((period) => period['period'] == 'day')
-        .firstOrNull;
-    final nightPeriod = periods
-        .where((period) => period['period'] == 'night')
-        .firstOrNull;
-    final hourly = asJsonMaps(report['hourly']);
-    final dailyPeriod =
-        asJsonMaps(summary['daily_periods'])
-            .where((period) => period['date']?.toString() == _selectedDate)
-            .firstOrNull ??
-        <String, dynamic>{};
-    final solarScenario = asJsonMap(dailyPeriod['solar_scenario']);
-    final solar = asJsonMap(summary['solar']);
-    final dayKwp =
-        parseNumber(solarScenario['day_window_minimum_kwp']) ??
-        parseNumber(solar['minimum_kwp_for_day_consumption']);
-    final rechargeKwp =
-        parseNumber(solarScenario['minimum_kwp_with_battery_recharge']) ??
-        parseNumber(solar['minimum_kwp_with_battery_recharge']);
     return SimulationReport(
       report: report,
-      summary: summary,
-      inverterName: inverterName,
-      selectedDate: _selectedDate,
-      day: dayPeriod,
-      night: nightPeriod,
-      dayKwp: dayKwp,
-      rechargeKwp: rechargeKwp,
-      solarScenario: solarScenario,
-      hourly: hourly,
-      dayStartHour: _dayStartHour,
-      dayEndHour: _dayEndHour,
-      moduleWp: _moduleWp,
-      onModuleWpChanged: (value) => setState(() => _moduleWp = value),
-      includeBatteryRecharge: _includeBatteryRecharge,
-      onIncludeBatteryRechargeChanged: (value) =>
+      inputs: _simulationInputs(inverterId),
+      onSimRecharge: (value) => setState(() => _simRecharge = value),
+      onPlanRecharge: (value) =>
           setState(() => _includeBatteryRecharge = value),
+      onCount: (value) => setState(() => _simCountRaw = value),
     );
   }
 }

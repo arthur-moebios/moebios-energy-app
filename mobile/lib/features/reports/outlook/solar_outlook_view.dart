@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/app_widgets.dart';
+import '../common/inverter_picker.dart';
 import '../day/day_style.dart';
 import 'solar_outlook_charts.dart';
 import 'solar_outlook_models.dart';
@@ -131,12 +132,16 @@ class _SolarOutlookViewState extends ConsumerState<SolarOutlookView> {
           )
         else ...[
           if (outlook.inverters.length > 1)
-            ReportSegmented(
+            InverterPicker(
+              keyPrefix: 'outlook',
               semanticsLabel: 'Escolha o inversor',
-              labels: [for (final item in outlook.inverters) item.name],
-              selected: outlook.inverters.indexOf(inverter),
-              onSelected: (index) => setState(() {
-                _inverterId = outlook.inverters[index].id;
+              inverters: [
+                for (final item in outlook.inverters)
+                  (id: item.id, name: item.name),
+              ],
+              inverterId: inverter.id,
+              onChanged: (id) => setState(() {
+                _inverterId = id ?? _inverterId;
                 _genCursor = null;
               }),
             )
@@ -491,7 +496,10 @@ class _NowCard extends StatelessWidget {
         : (now.irradiance ?? 0) >= 250
         ? SkyKind.partly
         : SkyKind.cloudy;
-    final title = sky?.label ?? now.label ?? (night ? 'Noite' : 'Agora');
+    // With the sky of the server its own label is the title ("Noite"). An
+    // answer without it (an old one in the cache) says "É noite" at night, as
+    // the website does, whatever the old label was.
+    final title = sky?.label ?? (night ? 'É noite' : (now.label ?? 'Agora'));
     String? text = sky?.text;
     if (night) {
       final today = outlook.days.first;

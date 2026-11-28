@@ -279,6 +279,21 @@ void main() {
     expect(find.textContaining('O sol nasce amanhã às 04:59'), findsOneWidget);
   });
 
+  testWidgets('night in an answer without the sky says "É noite"', (
+    tester,
+  ) async {
+    final data = fixture('solar_outlook_strong.json');
+    final now = data['now'] as Map<String, dynamic>;
+    now['is_day'] = false;
+    now['label'] = 'Noite';
+    now.remove('sky');
+    data['generated_at'] = '2026-11-27T21:30:00-03:00';
+    await _pump(tester, data);
+
+    expect(find.text('É noite'), findsOneWidget);
+    expect(find.textContaining('O sol nasce amanhã às 04:59'), findsOneWidget);
+  });
+
   testWidgets('no location registered: says where to register it', (
     tester,
   ) async {

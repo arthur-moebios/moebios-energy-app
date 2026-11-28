@@ -51,6 +51,13 @@ android {
 
     buildTypes {
         release {
+            // The Android download is ARM64 only (arm64-v8a): no armeabi-v7a, x86
+            // or x86_64 libraries of the app or of its plugins in the release
+            // package. Debug builds are untouched, so emulators keep working.
+            ndk {
+                abiFilters.clear()
+                abiFilters.add("arm64-v8a")
+            }
             signingConfig = if (releaseKeyPropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {

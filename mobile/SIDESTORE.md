@@ -22,6 +22,7 @@ Workflows (em `mobile/ci/`, copiados para `.github/workflows/` do espelho):
 
 - **Moebios Energy Flutter checks** (`mobile-flutter-checks.yml`): a cada push na `main` do espelho, em pull requests e manualmente. Testa o publicador SideStore, confere `dart format`, `flutter analyze` e `flutter test`, e compila (sem assinar e sem publicar) um APK ARM64 e um app iOS para provar que o build fecha.
 - **Moebios Energy native mobile release** (`mobile-release.yml`): somente por execução manual (`workflow_dispatch`) na `main` do espelho. Não existe gatilho de tag, push ou pull request, e todos os jobs exigem `github.repository == 'arthur-moebios/moebios-energy-app'`.
+- **APK só ARM64**: o buildType `release` de `android/app/build.gradle.kts` restringe `ndk.abiFilters` a `arm64-v8a` (debug e emulador não mudam). As duas workflows conferem no APK compilado que `lib/` só tem `arm64-v8a` e falham se aparecer outra ABI; o `applicationId`, a assinatura e a versão não mudam.
 
 ### Toda mudança em `mobile/` termina em release
 

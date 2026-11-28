@@ -162,6 +162,14 @@ jobs:
             --dart-define=FIREBASE_MESSAGING_SENDER_ID="$FIREBASE_MESSAGING_SENDER_ID" \
             --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
             --dart-define=FIREBASE_ANDROID_APP_ID="$FIREBASE_ANDROID_APP_ID"
+      - name: Conferir que o APK só tem bibliotecas ARM64
+        working-directory: mobile
+        run: |
+          set -euo pipefail
+          apk="build/app/outputs/flutter-apk/app-release.apk"
+          abis="$(unzip -Z1 "$apk" | sed -n -E 's#^lib/([^/]+)/.*#\1#p' | sort -u)"
+          echo "ABIs no APK: $abis"
+          test "$abis" = "arm64-v8a"
       - name: Conferir identidade, versão e assinatura extraídas do APK
         id: apk
         working-directory: mobile

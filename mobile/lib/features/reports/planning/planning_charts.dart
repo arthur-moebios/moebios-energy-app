@@ -308,10 +308,19 @@ void _text(
 /// One solar panel: filled when it is needed for the consumption, pale when
 /// it is only needed to charge the battery too.
 class PanelIconPainter extends CustomPainter {
-  const PanelIconPainter({required this.solid, required this.colors});
+  const PanelIconPainter({
+    required this.solid,
+    required this.colors,
+    this.fill,
+    this.stroke,
+  });
 
   final bool solid;
   final SunRestColors colors;
+
+  /// Another color for a filled panel (the new ones of a simulation).
+  final Color? fill;
+  final Color? stroke;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -324,7 +333,10 @@ class PanelIconPainter extends CustomPainter {
     );
     canvas.drawRRect(
       body,
-      Paint()..color = solid ? colors.sun : colors.sun.withValues(alpha: 0.18),
+      Paint()
+        ..color = solid
+            ? (fill ?? colors.sun)
+            : colors.sun.withValues(alpha: 0.18),
     );
     final lines = Paint()
       ..style = PaintingStyle.stroke
@@ -343,11 +355,14 @@ class PanelIconPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.4
-        ..color = solid ? colors.sunInk : colors.sun,
+        ..color = solid ? (stroke ?? colors.sunInk) : colors.sun,
     );
   }
 
   @override
   bool shouldRepaint(PanelIconPainter old) =>
-      old.solid != solid || old.colors != colors;
+      old.solid != solid ||
+      old.colors != colors ||
+      old.fill != fill ||
+      old.stroke != stroke;
 }

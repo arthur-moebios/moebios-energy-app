@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/inverter_picker.dart';
 import '../common/sun_rest_style.dart';
 import '../day/day_style.dart';
 import 'planning_models.dart';
@@ -43,9 +44,6 @@ class PlanningControls extends StatelessWidget {
   /// while it loads, when the hours being asked for are said instead.
   final String? windowsText;
 
-  /// The value of "Planta inteira" in the list of inverters.
-  static const wholePlant = -1;
-
   static const periods = [7, 14, 30];
 
   /// The power of one panel the owner can pick (the same list as Simulações).
@@ -56,10 +54,6 @@ class PlanningControls extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = SunRestColors.of(context);
     final whole = inverters.length > 1;
-    final names = [for (final item in inverters) item.name];
-    final selected = inverterId == null
-        ? names.length
-        : inverters.indexWhere((item) => item.id == inverterId).clamp(0, 99);
     final options = {...panelOptions, panelWatts}.toList()..sort();
     // The same answer says the hours everywhere on the screen; what is being
     // asked for only speaks while the answer is not here.
@@ -80,50 +74,12 @@ class PlanningControls extends StatelessWidget {
           ),
           if (whole) ...[
             const SizedBox(height: 10),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final labels = [...names, 'Planta inteira'];
-                // The buttons when every name fits whole; else the list, as
-                // in Histórico: a name is never cut.
-                if (ReportSegmented.labelsFit(
-                  context,
-                  labels,
-                  constraints.maxWidth,
-                  lastFitsContent: true,
-                )) {
-                  return ReportSegmented(
-                    key: const ValueKey('planning-inverters'),
-                    semanticsLabel: 'Inversor',
-                    labels: labels,
-                    lastFitsContent: true,
-                    selected: selected,
-                    onSelected: (index) => onInverter(
-                      index >= inverters.length ? null : inverters[index].id,
-                    ),
-                  );
-                }
-                return DropdownButtonFormField<int>(
-                  key: ValueKey(
-                    'planning-inverter-${inverterId ?? wholePlant}',
-                  ),
-                  initialValue: inverterId ?? wholePlant,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Inversor'),
-                  items: [
-                    for (final item in inverters)
-                      DropdownMenuItem(value: item.id, child: Text(item.name)),
-                    const DropdownMenuItem(
-                      value: wholePlant,
-                      child: Text('Planta inteira'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      onInverter(value == wholePlant ? null : value);
-                    }
-                  },
-                );
-              },
+            InverterPicker(
+              keyPrefix: 'planning',
+              inverters: inverters,
+              inverterId: inverterId,
+              wholeOption: true,
+              onChanged: onInverter,
             ),
           ],
           const SizedBox(height: 10),

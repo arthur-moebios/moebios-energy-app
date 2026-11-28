@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/app_widgets.dart';
+import '../common/inverter_picker.dart';
 import 'day_style.dart';
 import 'day_timeline_cards.dart';
 import 'day_timeline_models.dart';
@@ -159,12 +160,16 @@ class _DayTimelineViewState extends ConsumerState<DayTimelineView> {
         ),
         const SizedBox(height: 14),
         if (timeline.inverters.length > 1)
-          ReportSegmented(
+          InverterPicker(
+            keyPrefix: 'day',
             semanticsLabel: 'Escolha o inversor',
-            labels: [for (final item in timeline.inverters) item.name],
-            selected: timeline.inverters.indexOf(inverter),
-            onSelected: (index) => setState(() {
-              _inverterId = timeline.inverters[index].id;
+            inverters: [
+              for (final item in timeline.inverters)
+                (id: item.id, name: item.name),
+            ],
+            inverterId: inverter.id,
+            onChanged: (id) => setState(() {
+              _inverterId = id ?? _inverterId;
               _cursor = null;
             }),
           )

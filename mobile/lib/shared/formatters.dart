@@ -55,14 +55,6 @@ double? parseNumber(Object? value) {
   return null;
 }
 
-int? requiredModuleCount(Object? requiredKwp, int moduleWp) {
-  final kwp = parseNumber(requiredKwp);
-  if (kwp == null || kwp <= 0 || moduleWp <= 0) {
-    return null;
-  }
-  return (kwp * 1000 / moduleWp).ceil();
-}
-
 DateTime? parseTimestamp(Object? value) {
   if (value is num && value.isFinite) {
     return DateTime.fromMillisecondsSinceEpoch(
