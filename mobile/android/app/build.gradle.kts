@@ -30,6 +30,20 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // The Android download is ARM64 only (arm64-v8a). The Flutter Gradle
+        // plugin fills these filters with armeabi-v7a, arm64-v8a and x86_64, and
+        // a filter set on a build type only adds to this list, so plugin
+        // libraries of the other ABIs stayed in the package. When the build is
+        // asked for ARM64 alone (`--target-platform android-arm64`, as both
+        // workflows do), keep only that ABI. Any other build (an emulator, a
+        // plain `flutter run`) keeps the plugin's default list.
+        if (project.findProperty("target-platform")?.toString() == "android-arm64") {
+            ndk {
+                abiFilters.clear()
+                abiFilters.add("arm64-v8a")
+            }
+        }
     }
 
     val releaseKeyPropertiesFile = rootProject.file("key.properties")
@@ -51,13 +65,6 @@ android {
 
     buildTypes {
         release {
-            // The Android download is ARM64 only (arm64-v8a): no armeabi-v7a, x86
-            // or x86_64 libraries of the app or of its plugins in the release
-            // package. Debug builds are untouched, so emulators keep working.
-            ndk {
-                abiFilters.clear()
-                abiFilters.add("arm64-v8a")
-            }
             signingConfig = if (releaseKeyPropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
