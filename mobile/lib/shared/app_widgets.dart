@@ -134,10 +134,16 @@ class LoadingPanel extends StatelessWidget {
 }
 
 class ErrorPanel extends StatelessWidget {
-  const ErrorPanel({required this.error, this.onRetry, super.key});
+  const ErrorPanel({
+    required this.error,
+    this.onRetry,
+    this.retryLabel = 'Tentar novamente',
+    super.key,
+  });
 
   final Object error;
   final VoidCallback? onRetry;
+  final String retryLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +167,7 @@ class ErrorPanel extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Tentar novamente'),
+                    label: Text(retryLabel),
                   ),
                 if (needsLogin)
                   FilledButton(

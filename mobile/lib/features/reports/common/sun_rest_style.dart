@@ -151,6 +151,7 @@ class SunRestBox extends StatelessWidget {
     required this.lines,
     super.key,
     this.valueSize = 24,
+    this.emptyText,
   });
 
   final bool sun;
@@ -158,6 +159,10 @@ class SunRestBox extends StatelessWidget {
   final String unit;
   final List<String> lines;
   final double valueSize;
+
+  /// Said instead of the figure when there is nothing to average yet ("Ainda
+  /// sem dias completos para a média."): no "—", no "0 dias completos".
+  final String? emptyText;
 
   @override
   Widget build(BuildContext context) {
@@ -198,7 +203,18 @@ class SunRestBox extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          BigNumber(value: value, unit: unit, size: valueSize, unitSize: 12.5),
+          if (emptyText == null)
+            BigNumber(value: value, unit: unit, size: valueSize, unitSize: 12.5)
+          else
+            Text(
+              emptyText!,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                height: 1.3,
+                color: colors.ink,
+              ),
+            ),
           for (final line in lines) ...[
             const SizedBox(height: 4),
             Text(

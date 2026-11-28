@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../shared/formatters.dart';
+import '../common/average_period.dart';
 import '../common/sun_rest_style.dart';
 import '../day/day_style.dart';
 import '../history/history_models.dart';
@@ -106,6 +107,7 @@ class PlanningChartCard extends StatelessWidget {
     }
     String days(int count) =>
         'média de $count ${count == 1 ? 'dia completo' : 'dias completos'}';
+    const empty = 'Ainda sem dias completos para a média.';
     return ReportCard(
       key: const ValueKey('planning-chart'),
       child: Column(
@@ -117,6 +119,14 @@ class PlanningChartCard extends StatelessWidget {
             '${model.who}, por dia · em kWh',
             style: _body(context, size: 12.5),
           ),
+          if (model.chartIsTrimmed) ...[
+            const SizedBox(height: 3),
+            Text(
+              'Os gráficos mostram os últimos $planningChartDays dias; as médias usam os últimos ${averagePeriodLabel(model.analysisDays)}.',
+              key: const ValueKey('planning-chart-trimmed'),
+              style: _body(context, size: 12.5),
+            ),
+          ],
           const SizedBox(height: 14),
           IntrinsicHeight(
             child: Row(
@@ -128,7 +138,11 @@ class PlanningChartCard extends StatelessWidget {
                     value: histKwh(model.sun.kwh),
                     unit: 'kWh',
                     valueSize: 28,
-                    lines: ['das ${model.sunText}', days(model.sun.days)],
+                    emptyText: model.sun.days == 0 ? empty : null,
+                    lines: [
+                      'das ${model.sunText}',
+                      if (model.sun.days > 0) days(model.sun.days),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -138,9 +152,10 @@ class PlanningChartCard extends StatelessWidget {
                     value: histKwh(model.rest.kwh),
                     unit: 'kWh',
                     valueSize: 28,
+                    emptyText: model.rest.days == 0 ? empty : null,
                     lines: [
                       'das ${model.restText} da manhã seguinte',
-                      days(model.rest.days),
+                      if (model.rest.days > 0) days(model.rest.days),
                     ],
                   ),
                 ),
@@ -763,8 +778,8 @@ class PlanningSources extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final days = model.analysisDays;
-    final first = model.days.isEmpty ? null : model.days.first.date;
-    final last = model.days.isEmpty ? null : model.days.last.date;
+    final first = model.firstDate;
+    final last = model.lastDate;
     final day = model.dayOf(selected);
     final scenario = day?.scenario ?? const <String, dynamic>{};
     final solar = model.solar;
@@ -787,7 +802,7 @@ class PlanningSources extends StatelessWidget {
         ReportOriginNote(
           title: 'Período',
           text:
-              'Últimos $days dias${first == null ? '' : ' (de ${planningShortDay(first)} a ${planningShortDay(last!)})'}. Cada dia vai das ${hourText(model.sunStart)} até as ${hourText(model.sunStart)} da manhã seguinte: primeiro as horas de sol, depois o resto do dia.',
+              'Últimos ${averagePeriodLabel(days)}${first == null ? '' : ' (de ${planningShortDay(first)} a ${planningShortDay(last!)})'}. Cada dia vai das ${hourText(model.sunStart)} até as ${hourText(model.sunStart)} da manhã seguinte: primeiro as horas de sol, depois o resto do dia.',
         ),
         const ReportOriginNote(
           title: 'Quais dias entram nas médias',

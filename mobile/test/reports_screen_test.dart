@@ -83,6 +83,7 @@ void main() {
           ProviderScope(
             overrides: [
               ...dayTimelineStandIn(),
+              ...averagePeriodStandIn(),
               selectedPlantProvider.overrideWith(() => FixedPlant(1)),
               dashboardProvider(
                 1,
@@ -132,6 +133,7 @@ void main() {
           const ReportsScreen(),
           overrides: [
             ...dayTimelineStandIn(),
+            ...averagePeriodStandIn(),
             ...batteryViewStandIn(),
             selectedPlantProvider.overrideWith(() => FixedPlant(1)),
             dashboardProvider(1)

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/average_period_view.dart';
 import '../common/inverter_picker.dart';
 import '../common/sun_rest_style.dart';
 import '../day/day_style.dart';
@@ -23,10 +24,14 @@ class PlanningControls extends StatelessWidget {
     required this.onPanelWatts,
     super.key,
     this.windowsText,
+    this.notices = const [],
   });
 
-  /// 7, 14 or 30.
+  /// The "Período da média" (7, 14, 21, 30 days or 3, 6, 12 months).
   final int days;
+
+  /// "Este inversor tem medição desde 12/10: 47 dias. …", under the period.
+  final List<String> notices;
   final List<({int id, String name})> inverters;
 
   /// Null for the whole plant.
@@ -43,8 +48,6 @@ class PlanningControls extends StatelessWidget {
   /// The sentence of the hours from the answer that is on the screen; null
   /// while it loads, when the hours being asked for are said instead.
   final String? windowsText;
-
-  static const periods = [7, 14, 30];
 
   /// The power of one panel the owner can pick (the same list as Simulações).
   static const panelOptions = [460, 500, 550, 600, 650, 700, 715];
@@ -65,12 +68,11 @@ class PlanningControls extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ReportSegmented(
+          AveragePeriodSelector(
             key: const ValueKey('planning-days'),
-            semanticsLabel: 'Período',
-            labels: [for (final d in periods) '$d dias'],
-            selected: periods.indexOf(days).clamp(0, periods.length - 1),
-            onSelected: (index) => onDays(periods[index]),
+            days: days,
+            onChanged: onDays,
+            notices: notices,
           ),
           if (whole) ...[
             const SizedBox(height: 10),

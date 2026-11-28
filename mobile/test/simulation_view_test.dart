@@ -685,6 +685,7 @@ void main() {
           const ReportsScreen(),
           overrides: [
             ...dayTimelineStandIn(),
+            ...averagePeriodStandIn(),
             ...batteryViewStandIn(),
             selectedPlantProvider.overrideWith(() => FixedPlant(1)),
             dashboardProvider(1)

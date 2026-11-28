@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
 import '../../../shared/app_widgets.dart';
+import '../common/average_period.dart';
+import '../common/average_period_view.dart';
 import 'mode_charts.dart';
 import 'mode_models.dart';
 import 'mode_prefs.dart';
@@ -18,10 +20,14 @@ class ModesSection extends ConsumerStatefulWidget {
     required this.plantId,
     required this.inverterId,
     super.key,
+    this.days = defaultAveragePeriod,
   });
 
   final int plantId;
   final int inverterId;
+
+  /// The period the average day is made from ("Período da média").
+  final int days;
 
   @override
   ConsumerState<ModesSection> createState() => ModesSectionState();
@@ -54,6 +60,10 @@ class ModesSectionState extends ConsumerState<ModesSection> {
       _loaded = false;
       _defaultsApplied = false;
       unawaited(_loadChoice());
+    } else if (oldWidget.days != widget.days) {
+      // The numbers of another period are not the ones of this one: not even
+      // for a moment under its name.
+      _last = null;
     }
   }
 
@@ -94,6 +104,7 @@ class ModesSectionState extends ConsumerState<ModesSection> {
     widget.inverterId,
     _choice.solar ? _committedCount : 0,
     _choice.solar ? _choice.wp : null,
+    widget.days,
   );
 
   /// Used by the screen's pull-to-refresh.
@@ -202,10 +213,11 @@ class ModesSectionState extends ConsumerState<ModesSection> {
       if (async.hasError) {
         return ErrorPanel(
           error: async.error!,
+          retryLabel: 'Tentar de novo',
           onRetry: () => ref.invalidate(modesProvider(_query)),
         );
       }
-      return const LoadingPanel();
+      return AverageCalculating(days: widget.days);
     }
 
     return Column(
@@ -222,6 +234,7 @@ class ModesSectionState extends ConsumerState<ModesSection> {
         if (async.hasError && !loading) ...[
           ErrorPanel(
             error: async.error!,
+            retryLabel: 'Tentar de novo',
             onRetry: () => ref.invalidate(modesProvider(_query)),
           ),
           const SizedBox(height: 12),
@@ -238,6 +251,12 @@ class ModesSectionState extends ConsumerState<ModesSection> {
 
   Widget _header(BuildContext context, ModesReport report) {
     final theme = Theme.of(context);
+    final notice = modesHistoryNotice(
+      requested: report.daysRequested,
+      withData: report.daysWithData,
+      firstDay: report.firstDay,
+      complete: report.daysUsed,
+    );
     final subtitle = [
       if (report.inverterName != null) report.inverterName!,
       if (report.bankLabel != null) 'banco ${report.bankLabel}',
@@ -260,6 +279,18 @@ class ModesSectionState extends ConsumerState<ModesSection> {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
+        const SizedBox(height: 6),
+        Text(
+          'O dia médio vem ${averagePeriodPhrase(report.daysRequested ?? widget.days)}.',
+          key: const ValueKey('modes-period'),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        if (notice != null) ...[
+          const SizedBox(height: 8),
+          AverageNotice(key: const ValueKey('average-notice-0'), text: notice),
+        ],
       ],
     );
   }

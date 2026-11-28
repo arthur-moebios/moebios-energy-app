@@ -789,6 +789,20 @@ String qualityText(Map<String, dynamic> part) {
   return 'média de ${_whole(days)} ${days == 1 ? 'dia completo' : 'dias completos'} · ${formatValue(part['coverage_percent'], decimals: 0)}% das leituras';
 }
 
+/// What is said where there is no complete day to average (instead of "média
+/// de 0 dias completos · —% das leituras" and a "— kWh").
+const noCompleteDaysText = 'Ainda sem dias completos para a média.';
+
+/// No complete day behind an average: `complete_periods` is 0 or missing.
+bool noCompleteDays(Map<String, dynamic> part) {
+  final n = jsNumber(part['complete_periods']);
+  return n.isNaN || n == 0;
+}
+
+/// "dos últimos 30 dias" -> "Dos últimos 30 dias".
+String sentenceCase(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
 String _whole(double value) =>
     value == value.truncateToDouble() ? '${value.toInt()}' : '$value';
 

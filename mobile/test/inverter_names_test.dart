@@ -54,6 +54,7 @@ void main() {
         const ReportsScreen(),
         overrides: [
           apiClientProvider.overrideWithValue(_Api()),
+          ...averagePeriodStandIn(),
           selectedPlantProvider.overrideWith(() => FixedPlant(1)),
           dashboardProvider(1)
               .overrideWith((ref) async => fixture('hybrid_dashboard.json')),
@@ -103,6 +104,7 @@ void main() {
         const ReportsScreen(),
         overrides: [
           apiClientProvider.overrideWithValue(_ShortApi()),
+          ...averagePeriodStandIn(),
           selectedPlantProvider.overrideWith(() => FixedPlant(1)),
           dashboardProvider(1)
               .overrideWith((ref) async => fixture('hybrid_dashboard.json')),

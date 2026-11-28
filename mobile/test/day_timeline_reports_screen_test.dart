@@ -55,6 +55,7 @@ void main() {
 
   List<Override> overrides({ReportsLaunch? launch}) => [
     apiClientProvider.overrideWithValue(api),
+    ...averagePeriodStandIn(),
     selectedPlantProvider.overrideWith(() => FixedPlant(1)),
     dashboardProvider(1)
         .overrideWith((ref) async => fixture('hybrid_dashboard.json')),

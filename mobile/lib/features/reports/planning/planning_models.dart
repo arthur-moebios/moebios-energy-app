@@ -9,6 +9,9 @@ import '../history/history_models.dart';
 /// the server worked out divided by the power of one panel (rounded up to a
 /// whole panel), as it always was. The sentences are the ones of the website.
 
+/// How many days the bars of Planejamento show at most.
+const planningChartDays = 30;
+
 /// "9h": hours are said the way the whole product says them.
 String hourText(int hour) => '${hour}h';
 
@@ -170,6 +173,9 @@ class PlanningModel {
     required this.restEnd,
     required this.sun,
     required this.rest,
+    this.firstDate,
+    this.lastDate,
+    this.measuredDays = 0,
   });
 
   /// [inverterId] null is the whole plant.
@@ -191,9 +197,14 @@ class PlanningModel {
                   .firstOrNull ??
               raw.firstOrNull;
     final group = plant ? asJsonMap(summary['consolidated']) : chosen ?? {};
-    final days =
+    final every =
         asJsonMaps(group['daily_periods']).map(PlanningDay.fromJson).toList()
           ..sort((a, b) => a.date.compareTo(b.date));
+    // The bars are drawn for the last 30 days: more than that cannot be told
+    // apart on a phone. The averages are the server's, for the whole period.
+    final days = every.length > planningChartDays
+        ? every.sublist(every.length - planningChartDays)
+        : every;
     final dayWindow = asJsonMap(summary['day_window']);
     final restWindow = asJsonMap(summary['night_window']);
     int hour(Map<String, dynamic> window, String key, int fallback) =>
@@ -209,9 +220,14 @@ class PlanningModel {
       restStart: hour(restWindow, 'start_hour', 16),
       restEnd: hour(restWindow, 'end_hour', 10),
       analysisDays:
-          parseNumber(summary['analysis_days'])?.round() ?? days.length,
+          parseNumber(summary['days_requested'])?.round() ??
+          parseNumber(summary['analysis_days'])?.round() ??
+          every.length,
       sun: PlanningAverage.fromJson(group['day']),
       rest: PlanningAverage.fromJson(group['night']),
+      firstDate: every.isEmpty ? null : every.first.date,
+      lastDate: every.isEmpty ? null : every.last.date,
+      measuredDays: every.length,
     );
   }
 
@@ -226,9 +242,20 @@ class PlanningModel {
   final int sunEnd;
   final int restStart;
   final int restEnd;
+
+  /// The days the average is made from (the period asked for).
   final int analysisDays;
   final PlanningAverage sun;
   final PlanningAverage rest;
+
+  /// First and last of the days of the period (the bars only show the last
+  /// [planningChartDays] of them).
+  final String? firstDate;
+  final String? lastDate;
+  final int measuredDays;
+
+  /// The bars show fewer days than the average is made from.
+  bool get chartIsTrimmed => measuredDays > days.length;
 
   String get who => plant
       ? 'Soma dos inversores da planta'

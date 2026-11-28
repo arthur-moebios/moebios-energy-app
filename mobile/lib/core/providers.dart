@@ -154,9 +154,16 @@ final eventsProvider = FutureProvider.autoDispose.family<JsonMap, int>(
   (ref, plantId) => ref.watch(apiClientProvider).events(plantId),
 );
 
+/// The reports ask the server for averages of up to 12 months, which on a cold
+/// cache takes seconds: a request that failed is not sent again behind the
+/// user's back (Riverpod would, up to ten times). The screen says what
+/// happened and offers "Tentar de novo".
+Duration? noAutomaticRetry(int retryCount, Object error) => null;
+
 final energyReportProvider = FutureProvider.autoDispose
     .family<JsonMap, ReportQuery>(
       (ref, query) => ref.watch(apiClientProvider).energyReport(query),
+      retry: noAutomaticRetry,
     );
 
 /// Generation history of the on-grid devices of a plant (no inverter filter).
@@ -165,6 +172,7 @@ final generationReportProvider = FutureProvider.autoDispose
       (ref, plantId) => ref
           .watch(apiClientProvider)
           .energyReport(ReportQuery.generation(plantId)),
+      retry: noAutomaticRetry,
     );
 
 /// One battery cycle (16h→16h) of a plant; a null date asks for the last
@@ -244,12 +252,19 @@ final modesProvider = FutureProvider.autoDispose
             query.inverterId,
             panels: query.panels,
             moduleWp: query.moduleWp,
+            days: query.days,
           );
       return ModesReport.fromJson(json);
-    });
+    }, retry: noAutomaticRetry);
 
 class ModesQuery {
-  const ModesQuery(this.plantId, this.inverterId, this.panels, this.moduleWp);
+  const ModesQuery(
+    this.plantId,
+    this.inverterId,
+    this.panels,
+    this.moduleWp, [
+    this.days = 7,
+  ]);
 
   final int plantId;
   final int inverterId;
@@ -258,16 +273,20 @@ class ModesQuery {
   final int panels;
   final int? moduleWp;
 
+  /// The period the average day is made from (the "Período da média").
+  final int days;
+
   @override
   bool operator ==(Object other) =>
       other is ModesQuery &&
       other.plantId == plantId &&
       other.inverterId == inverterId &&
       other.panels == panels &&
-      other.moduleWp == moduleWp;
+      other.moduleWp == moduleWp &&
+      other.days == days;
 
   @override
-  int get hashCode => Object.hash(plantId, inverterId, panels, moduleWp);
+  int get hashCode => Object.hash(plantId, inverterId, panels, moduleWp, days);
 }
 
 final inverterSettingCommandsProvider = FutureProvider.autoDispose

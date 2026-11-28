@@ -395,6 +395,10 @@ class ModesReport {
     this.table = const [],
     this.nightHour,
     this.nowHour,
+    this.daysRequested,
+    this.daysWithData,
+    this.firstDay,
+    this.daysUsed,
   });
 
   factory ModesReport.fromJson(Object? json) {
@@ -439,6 +443,10 @@ class ModesReport {
       table: _maps(map['table']).map(ModesRow.fromJson).toList(),
       nightHour: _int(map['night_hour']),
       nowHour: _int(map['now_hour']),
+      daysRequested: _int(map['days_requested']),
+      daysWithData: _int(map['days_with_data']),
+      firstDay: _str(map['first_day']),
+      daysUsed: _int(provenance['days_used']),
     );
   }
 
@@ -465,6 +473,14 @@ class ModesReport {
   final List<ModesRow> table;
   final int? nightHour;
   final int? nowHour;
+
+  /// The days asked for, the days of this inverter that really have a
+  /// measurement (and since when) and the complete days the average used.
+  /// Each one is null in an old cached answer.
+  final int? daysRequested;
+  final int? daysWithData;
+  final String? firstDay;
+  final int? daysUsed;
 
   bool get isOk => status == 'ok' && scenarios.length >= 2;
 

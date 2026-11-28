@@ -745,6 +745,7 @@ void main() {
 
     List<Override> overrides({ReportsLaunch? launch}) => [
       ...dayTimelineStandIn(),
+      ...averagePeriodStandIn(),
       ...batteryViewStandIn(),
       selectedPlantProvider.overrideWith(() => FixedPlant(1)),
       dashboardProvider(1)

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../common/average_period_view.dart';
 import '../common/inverter_picker.dart';
 import '../common/sun_rest_style.dart';
 import '../day/day_style.dart';
@@ -26,9 +27,12 @@ class SimulationControls extends StatefulWidget {
     required this.onHours,
     required this.onPanelWatts,
     required this.onOpenPlanning,
+    required this.period,
+    required this.onPeriod,
     super.key,
     this.model,
     this.windowsText,
+    this.notices = const [],
   });
 
   final List<({int id, String name})> inverters;
@@ -48,6 +52,11 @@ class SimulationControls extends StatefulWidget {
   final ValueChanged<String> onHours;
   final ValueChanged<int> onPanelWatts;
   final VoidCallback onOpenPlanning;
+
+  /// The "Período da média" and what to say when an inverter has less history.
+  final int period;
+  final ValueChanged<int> onPeriod;
+  final List<String> notices;
 
   /// What the answer on the screen says (null while it loads): the number of
   /// panels the steps start from, the one installed today and the hours.
@@ -193,6 +202,13 @@ class _SimulationControlsState extends State<SimulationControls> {
             ),
             const SizedBox(height: 14),
           ],
+          AveragePeriodSelector(
+            key: const ValueKey('simulation-period'),
+            days: widget.period,
+            onChanged: widget.onPeriod,
+            notices: widget.notices,
+          ),
+          const SizedBox(height: 14),
           Text('Quantas placas ao todo', style: label),
           const SizedBox(height: 6),
           Row(

@@ -1,4 +1,5 @@
 import '../../../shared/formatters.dart';
+import '../common/average_period.dart';
 import '../planning/planning_models.dart';
 import 'simulation_calc.dart';
 
@@ -15,7 +16,12 @@ class SimulationInputs {
     required this.simRecharge,
     required this.planRecharge,
     required this.hoursRaw,
+    this.periodDays = defaultAveragePeriod,
   });
+
+  /// The "Período da média" asked for (what the answer says it was asked for
+  /// wins, see [SimulationModel.periodDays]).
+  final int periodDays;
 
   /// Null for the whole plant.
   final int? inverterId;
@@ -50,7 +56,7 @@ class SimulationModel {
     required this.sol,
     required this.need,
     required this.plantSim,
-    required this.analysisDays,
+    required this.periodDays,
     required this.sunStart,
     required this.sunEnd,
     required this.restStart,
@@ -119,7 +125,12 @@ class SimulationModel {
       sol: sol,
       need: need,
       plantSim: plantSim,
-      analysisDays: summary['analysis_days'],
+      periodDays:
+          parseNumber(summary['days_requested'])?.round() ??
+          parseNumber(
+            asJsonMap(report['solar_simulation_basis'])['days_requested'],
+          )?.round() ??
+          inputs.periodDays,
       sunStart: hour(dayWindow, 'start_hour', 10),
       sunEnd: hour(dayWindow, 'end_hour', 16),
       restStart: hour(restWindow, 'start_hour', 16),
@@ -139,7 +150,13 @@ class SimulationModel {
 
   /// The same for the whole plant.
   final PlantSim? plantSim;
-  final Object? analysisDays;
+
+  /// The days the averages are made from: what the answer says it was asked
+  /// for, else what the screen asked.
+  final int periodDays;
+
+  /// "dos últimos 30 dias", "dos últimos 6 meses".
+  String get periodText => averagePeriodPhrase(periodDays);
   final int sunStart;
   final int sunEnd;
   final int restStart;

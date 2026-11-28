@@ -188,6 +188,7 @@ class SimTile extends StatelessWidget {
     super.key,
     this.inlineUnit = false,
     this.meter,
+    this.emptyText,
   });
 
   final SimTone tone;
@@ -195,6 +196,10 @@ class SimTile extends StatelessWidget {
   final String value;
   final String unit;
   final List<String> lines;
+
+  /// Said instead of the figure when there are no complete days to average
+  /// ("Ainda sem dias completos para a média."): no "—", no "0 dias".
+  final String? emptyText;
 
   /// The unit after the figure (else under it).
   final bool inlineUnit;
@@ -252,9 +257,20 @@ class SimTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          BigNumber(value: value, unit: inlineUnit ? unit : '', size: 28),
-          if (!inlineUnit) Text(unit, style: _body(context, size: 13)),
-          if (meter != null)
+          if (emptyText != null)
+            Text(
+              emptyText!,
+              style: _body(
+                context,
+                size: 14,
+                color: colors.ink,
+              ).copyWith(fontWeight: FontWeight.w600, height: 1.3),
+            )
+          else ...[
+            BigNumber(value: value, unit: inlineUnit ? unit : '', size: 28),
+            if (!inlineUnit) Text(unit, style: _body(context, size: 13)),
+          ],
+          if (meter != null && emptyText == null)
             Container(
               height: 8,
               margin: const EdgeInsets.only(top: 10),
@@ -1037,8 +1053,8 @@ class SimPanelsCard extends StatelessWidget {
       meter: s.dayKwh > 0 ? s.daytimeUse / s.dayKwh : 0,
       lines: [
         basisDays != null && basisDays != 0
-            ? 'Média de $basisDays ${unit(basisDays, 'dia', 'dias')} dos últimos 7 dias'
-            : 'Dos últimos 7 dias',
+            ? 'Média de $basisDays ${unit(basisDays, 'dia', 'dias')} ${model.periodText}'
+            : sentenceCase(model.periodText),
       ],
     );
     final genTile = SimTile(
@@ -1444,7 +1460,12 @@ class SimNeedCard extends StatelessWidget {
               inlineUnit: true,
               value: fmt(c.day['consumption_kwh'], 2),
               unit: 'kWh',
-              lines: ['das ${model.sunText} · ${qualityText(c.day)}'],
+              emptyText: noCompleteDays(c.day) ? noCompleteDaysText : null,
+              lines: [
+                noCompleteDays(c.day)
+                    ? 'das ${model.sunText}'
+                    : 'das ${model.sunText} · ${qualityText(c.day)}',
+              ],
             ),
             SimTile(
               tone: SimTone.rest,
@@ -1452,8 +1473,11 @@ class SimNeedCard extends StatelessWidget {
               inlineUnit: true,
               value: fmt(c.night['consumption_kwh'], 2),
               unit: 'kWh',
+              emptyText: noCompleteDays(c.night) ? noCompleteDaysText : null,
               lines: [
-                'das ${model.restText} da manhã seguinte · ${qualityText(c.night)}',
+                noCompleteDays(c.night)
+                    ? 'das ${model.restText} da manhã seguinte'
+                    : 'das ${model.restText} da manhã seguinte · ${qualityText(c.night)}',
               ],
             ),
           ],
@@ -1513,7 +1537,12 @@ class SimNeedCard extends StatelessWidget {
               inlineUnit: true,
               value: fmt(p.day['consumption_kwh'], 2),
               unit: 'kWh por dia',
-              lines: ['das ${model.sunText} · ${per(p.day)}'],
+              emptyText: noCompleteDays(p.day) ? noCompleteDaysText : null,
+              lines: [
+                noCompleteDays(p.day)
+                    ? 'das ${model.sunText}'
+                    : 'das ${model.sunText} · ${per(p.day)}',
+              ],
             ),
             SimTile(
               tone: SimTone.rest,
@@ -1521,8 +1550,11 @@ class SimNeedCard extends StatelessWidget {
               inlineUnit: true,
               value: fmt(p.night['consumption_kwh'], 2),
               unit: 'kWh por dia',
+              emptyText: noCompleteDays(p.night) ? noCompleteDaysText : null,
               lines: [
-                'das ${model.restText} da manhã seguinte · ${per(p.night)}',
+                noCompleteDays(p.night)
+                    ? 'das ${model.restText} da manhã seguinte'
+                    : 'das ${model.restText} da manhã seguinte · ${per(p.night)}',
               ],
             ),
           ],
@@ -1924,11 +1956,10 @@ class SimSources extends StatelessWidget {
   Widget build(BuildContext context) {
     final sol = model.sol;
     final c = model.need;
-    final days = model.analysisDays;
     final items = <(String, String)>[
       (
         'Consumo',
-        'Médias dos últimos ${days ?? '—'} dias completos: horas de sol (das ${model.sunText}) e resto do dia (das ${model.restText} da manhã seguinte). Só entram dias com pelo menos 95% das leituras.',
+        'Médias ${model.periodText}: horas de sol (das ${model.sunText}) e resto do dia (das ${model.restText} da manhã seguinte). Só entram dias completos, com pelo menos 95% das leituras.',
       ),
     ];
     if (sol.state == SolarState.ok) {
@@ -1939,7 +1970,7 @@ class SimSources extends StatelessWidget {
       final basis = sol.basisDays;
       items.add((
         'Quantas placas',
-        'O consumo de dia usado aqui é ${fmt(sol.dayKwh, 2)} kWh${basis != null && basis != 0 ? ', média de $basis ${unit(basis, 'dia', 'dias')} dos últimos 7 dias' : ''}. A quantidade de placas é sempre inteira e arredondada para cima: se der 1,30 placa, são 2.',
+        'O consumo de dia usado aqui é ${fmt(sol.dayKwh, 2)} kWh${basis != null && basis != 0 ? ', média de $basis ${unit(basis, 'dia', 'dias')} ${model.periodText}' : ''}. A quantidade de placas é sempre inteira e arredondada para cima: se der 1,30 placa, são 2.',
       ));
       if (sol.includeRecharge && sol.batteryNominalKwh != null) {
         final limit = sol.maximumChargeCurrent == null

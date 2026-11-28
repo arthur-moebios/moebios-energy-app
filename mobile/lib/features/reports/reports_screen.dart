@@ -11,6 +11,8 @@ import '../../shared/app_widgets.dart';
 import '../../shared/formatters.dart';
 import 'day/day_timeline_view.dart';
 import 'battery/battery_report.dart';
+import 'common/average_period.dart';
+import 'common/average_period_view.dart';
 import 'battery/battery_view.dart';
 import 'growatt/growatt_report_models.dart';
 import 'growatt/growatt_report_section.dart';
@@ -40,7 +42,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   int _dayStartHour = 10;
   int _dayEndHour = 16;
   int _moduleWp = 460;
-  int _summaryDays = 7;
   String _dateMode = 'day';
   // Meu dia is the first view and the one Relatórios opens on.
   String _reportSection = 'day';
@@ -192,6 +193,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         final isHistory = _reportSection == 'history';
         final isPlanning = _reportSection == 'planning';
         final isSimulation = _reportSection == 'simulation';
+        final isModes = _reportSection == 'modes';
+        // The period of the averages (Simulações, Planejamento, Modos): one
+        // choice for the three, kept on the device. They wait for it to be
+        // read so a 7 day request does not go out before the 6 months chosen.
+        final periodChoice = ref.watch(averagePeriodProvider);
+        final period = periodChoice.value ?? defaultAveragePeriod;
+        if ((isPlanning || isSimulation || isModes) && !periodChoice.hasValue) {
+          return const LoadingPanel();
+        }
         final request = ReportQuery(
           plantId: plantId,
           // The planning summary covers every inverter of the plant whatever
@@ -208,24 +218,26 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           dateMode: _dateMode,
           dayStartHour: _dayStartHour,
           dayEndHour: _dayEndHour,
-          // Simulações works from the last 7 days (the averages of the sun
-          // hours and of the rest of the day, and the sun of the month).
+          // Simulações works from the period of the average (the averages of
+          // the sun hours and of the rest of the day, and the sun of the
+          // month).
           scale: isHistory
               ? _historyScale
               : isSimulation
               ? 'day'
               : 'date',
           days: isSimulation
-              ? 7
+              ? period
               : switch (_historyScale) {
                   'hour' || 'date' => 1,
                   'month' || 'year' => 365,
                   _ => 7,
                 },
-          summaryDays: _summaryDays,
+          summaryDays: isPlanning || isSimulation
+              ? period
+              : defaultAveragePeriod,
         );
 
-        final isModes = _reportSection == 'modes';
         // Meu dia and Previsão bring their own inverter and day pickers and
         // talk to their own endpoints, not to the energy report.
         final isDay = _reportSection == 'day';
@@ -300,18 +312,18 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 _simulationControls(
                   inverters,
                   chosenInverter,
+                  period,
                   ref.watch(energyReportProvider(request)).value,
                 )
               else if (isPlanning)
                 _planningControls(
                   inverters,
                   chosenInverter,
-                  windows: planningWindowsOf(
-                    ref.watch(energyReportProvider(request)).value,
-                  ),
+                  period,
+                  ref.watch(energyReportProvider(request)).value,
                 )
               else
-                _filters(context, inverters, chosenInverter),
+                _filters(context, inverters, chosenInverter, period),
               const SizedBox(height: 16),
             ],
             if (isDay)
@@ -341,6 +353,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     key: _modesKey,
                     plantId: plantId,
                     inverterId: chosenInverter,
+                    days: period,
                   ),
                 ),
               )
@@ -348,9 +361,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               ref
                   .watch(energyReportProvider(request))
                   .when(
-                    loading: () => const LoadingPanel(),
+                    // Simulações and Planejamento say which average is being
+                    // worked out; the controls above stay where they are.
+                    loading: () => isPlanning || isSimulation
+                        ? AverageCalculating(days: period)
+                        : const LoadingPanel(),
                     error: (error, stackTrace) => ErrorPanel(
                       error: error,
+                      retryLabel: isPlanning || isSimulation
+                          ? 'Tentar de novo'
+                          : 'Tentar novamente',
                       onRetry: () =>
                           ref.invalidate(energyReportProvider(request)),
                     ),
@@ -477,6 +497,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     BuildContext context,
     List<Map<String, dynamic>> inverters,
     int chosenInverter,
+    int period,
   ) => Card(
     child: Padding(
       padding: const EdgeInsets.all(16),
@@ -507,6 +528,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               }
             },
           ),
+          if (_reportSection == 'modes') ...[
+            const SizedBox(height: 14),
+            AveragePeriodSelector(
+              key: const ValueKey('modes-period-selector'),
+              days: period,
+              onChanged: _choosePeriod,
+            ),
+          ],
           if (_reportSection != 'modes') ...[
             const SizedBox(height: 12),
             OutlinedButton.icon(
@@ -552,6 +581,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     ),
   );
 
+  /// "Período da média": one choice for Simulações, Planejamento and Modos,
+  /// kept on the device.
+  void _choosePeriod(int days) =>
+      ref.read(averagePeriodProvider.notifier).choose(days);
+
   /// The sun hours are at least three hours long: moving one end moves the
   /// other when it has to.
   void _setDayStart(int value) => setState(() {
@@ -576,14 +610,22 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     simRecharge: _simRecharge,
     planRecharge: _includeBatteryRecharge,
     hoursRaw: _simHoursRaw,
+    periodDays: ref.read(averagePeriodProvider).value ?? defaultAveragePeriod,
   );
 
   Widget _simulationControls(
     List<Map<String, dynamic>> inverters,
     int chosenInverter,
+    int period,
     Map<String, dynamic>? answer,
   ) => SimulationControls(
     windowsText: planningWindowsOf(answer),
+    period: period,
+    onPeriod: _choosePeriod,
+    notices: averageHistoryNotices(
+      answer,
+      inverterId: _simulationWhole ? null : chosenInverter,
+    ),
     model: answer == null
         ? null
         : SimulationModel.fromReport(answer, _simulationInputs(chosenInverter)),
@@ -615,11 +657,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   /// The choices of Planejamento, in the words of the website.
   Widget _planningControls(
     List<Map<String, dynamic>> inverters,
-    int chosenInverter, {
-    String? windows,
-  }) => PlanningControls(
-    windowsText: windows,
-    days: _summaryDays,
+    int chosenInverter,
+    int period,
+    Map<String, dynamic>? answer,
+  ) => PlanningControls(
+    windowsText: planningWindowsOf(answer),
+    notices: averageHistoryNotices(
+      answer,
+      inverterId: _planningWhole ? null : chosenInverter,
+    ),
+    days: period,
     inverters: [
       for (final inverter in inverters)
         (
@@ -631,7 +678,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     dayStartHour: _dayStartHour,
     dayEndHour: _dayEndHour,
     panelWatts: _moduleWp,
-    onDays: (value) => setState(() => _summaryDays = value),
+    onDays: _choosePeriod,
     onInverter: (value) => setState(() {
       _planningWhole = value == null;
       if (value != null) {

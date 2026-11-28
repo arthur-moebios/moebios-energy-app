@@ -7,16 +7,19 @@ import 'report_query.dart';
 typedef JsonMap = Map<String, dynamic>;
 
 class ApiClient {
-  ApiClient(AuthRepository authRepository)
+  /// [dio] is for tests, which hand in one with a fake adapter.
+  ApiClient(AuthRepository authRepository, {Dio? dio})
     : _authRepository = authRepository,
-      _dio = Dio(
-        BaseOptions(
-          baseUrl: AppConfig.apiBaseUrl,
-          connectTimeout: const Duration(seconds: 15),
-          receiveTimeout: const Duration(seconds: 20),
-          headers: const {'Accept': 'application/json'},
-        ),
-      ) {
+      _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: AppConfig.apiBaseUrl,
+              connectTimeout: const Duration(seconds: 15),
+              receiveTimeout: const Duration(seconds: 20),
+              headers: const {'Accept': 'application/json'},
+            ),
+          ) {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
@@ -39,6 +42,11 @@ class ApiClient {
       ),
     );
   }
+
+  /// The energy report and the modes work out averages of up to 12 months: on
+  /// a cold cache that takes several seconds, more than the 20 the other
+  /// requests are given.
+  static const longReceiveTimeout = Duration(seconds: 45);
 
   final AuthRepository _authRepository;
   final Dio _dio;
@@ -150,6 +158,7 @@ class ApiClient {
       'module_wp': ?moduleWp,
       'days': days,
     },
+    receiveTimeout: longReceiveTimeout,
   );
 
   Future<JsonMap> inverterSettingCommands(int plantId, int inverterId) =>
@@ -221,6 +230,7 @@ class ApiClient {
       'days': query.days,
       'summary_days': query.summaryDays,
     },
+    receiveTimeout: longReceiveTimeout,
   );
 
   Future<void> logout() async {
@@ -234,10 +244,14 @@ class ApiClient {
   Future<JsonMap> _get(
     String path, {
     Map<String, Object?>? queryParameters,
+    Duration? receiveTimeout,
   }) async {
     final response = await _dio.get<Object?>(
       path,
       queryParameters: queryParameters,
+      options: receiveTimeout == null
+          ? null
+          : Options(receiveTimeout: receiveTimeout),
     );
     final data = response.data;
     if (data is Map<String, dynamic>) {

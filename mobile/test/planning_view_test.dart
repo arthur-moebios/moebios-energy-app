@@ -442,6 +442,7 @@ void main() {
           const ReportsScreen(),
           overrides: [
             ...dayTimelineStandIn(),
+            ...averagePeriodStandIn(),
             ...batteryViewStandIn(),
             selectedPlantProvider.overrideWith(() => FixedPlant(1)),
             dashboardProvider(1)
@@ -463,9 +464,8 @@ void main() {
       await pump(tester);
       expect(queries.last.summaryDays, 7);
       expect(find.text('O consumo e as placas.'), findsOneWidget);
-      expect(find.text('7 dias'), findsOneWidget);
-      expect(find.text('14 dias'), findsOneWidget);
-      expect(find.text('30 dias'), findsOneWidget);
+      expect(find.text('Período da média'), findsOneWidget);
+      expect(find.byKey(const ValueKey('average-period-7')), findsOneWidget);
       expect(find.text('Planta inteira'), findsOneWidget);
       expect(find.text('Ajustar'), findsOneWidget);
       expect(
@@ -598,7 +598,9 @@ void main() {
 
     testWidgets('how many days asks the server for that many', (tester) async {
       await pump(tester);
-      await tester.tap(find.text('30 dias'));
+      await tester.tap(find.byKey(const ValueKey('average-period-7')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('30 dias').last);
       await tester.pumpAndSettle();
       expect(queries.last.summaryDays, 30);
       expect(find.text('média de 30 dias completos'), findsOneWidget);
