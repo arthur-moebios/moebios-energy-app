@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moebios_mobile/core/theme/app_theme.dart';
 import 'package:moebios_mobile/features/advisor/advisor_banner.dart';
@@ -51,7 +52,7 @@ void main() {
     expect(find.byKey(const ValueKey('advisory-banner')), findsNothing);
   });
 
-  testWidgets('attention: icon, the word, the title and two lines', (
+  testWidgets('attention: icon, the word, the title and three lines', (
     tester,
   ) async {
     useNarrowPhone(tester);
@@ -68,9 +69,52 @@ void main() {
       find.textContaining('A rede caiu às 14:22. No consumo de agora (550 W)'),
     );
     expect(text.data, startsWith('A rede caiu às 14:22.'));
-    expect(text.maxLines, 2);
+    expect(text.maxLines, 3);
     expect(find.textContaining('Inversor A: A rede caiu'), findsNothing);
     expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
+  });
+
+  testWidgets('a text that needs three lines is not cut at two', (
+    tester,
+  ) async {
+    useNarrowPhone(tester);
+    addTearDown(tester.view.reset);
+    // About 45 characters: three lines in the width the strip has (the test
+    // font draws every letter as wide as it is tall).
+    await tester.pumpWidget(
+      _banner(
+        _load(
+          'advisories_attention.json',
+          patch: (json) {
+            (json['summary'] as Map)['text'] =
+                'Inversor A: A rede caiu às 14:22 e volta logo.';
+          },
+        ),
+      ),
+    );
+    final finder = find.textContaining('A rede caiu às 14:22 e volta logo.');
+    final paragraph = tester.renderObject<RenderParagraph>(finder);
+    final style = tester.widget<Text>(finder).style!;
+    final lines = paragraph.size.height / (style.fontSize! * style.height!);
+    expect(lines.round(), 3);
+    expect(paragraph.didExceedMaxLines, isFalse);
+    expect(find.textContaining('…'), findsNothing);
+  });
+
+  testWidgets('a long text stops at three lines with an ellipsis', (
+    tester,
+  ) async {
+    useNarrowPhone(tester);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_banner(_load('advisories_attention.json')));
+    final finder = find.textContaining('A rede caiu às 14:22. No consumo');
+    final paragraph = tester.renderObject<RenderParagraph>(finder);
+    final style = tester.widget<Text>(finder).style!;
+    expect(paragraph.didExceedMaxLines, isTrue);
+    expect(
+      (paragraph.size.height / (style.fontSize! * style.height!)).round(),
+      3,
+    );
   });
 
   testWidgets('urgent: a louder word and icon', (tester) async {

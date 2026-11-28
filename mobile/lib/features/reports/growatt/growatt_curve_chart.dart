@@ -16,7 +16,7 @@ class GrowattCurveChart extends StatefulWidget {
     required this.color,
     this.unit = 'W',
     this.decimals = 0,
-    this.averageLabel = 'média por janela de 5 minutos',
+    this.averageLabel = 'média a cada 5 minutos',
     super.key,
   });
 

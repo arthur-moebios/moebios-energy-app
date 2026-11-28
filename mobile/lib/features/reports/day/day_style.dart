@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 /// Colors of "Meu dia" and "Previsão": the same convention as the website
 /// (house on battery red, battery charging green, grid green, sun gold, house
@@ -201,12 +201,57 @@ class ReportSegmented extends StatelessWidget {
     required this.onSelected,
     super.key,
     this.semanticsLabel,
+    this.lastFitsContent = false,
   });
 
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onSelected;
   final String? semanticsLabel;
+
+  /// The last label takes only the room its words need (an option that is
+  /// not an inverter, like "Planta inteira") and the others share the rest.
+  final bool lastFitsContent;
+
+  /// Whether every one of [labels] fits whole in a row [maxWidth] wide, the
+  /// last taking only its own room when [lastFitsContent]. A name is never
+  /// cut: when it would be, the screen lets the person pick from a list.
+  static bool labelsFit(
+    BuildContext context,
+    List<String> labels,
+    double maxWidth, {
+    bool lastFitsContent = false,
+  }) {
+    if (labels.isEmpty) {
+      return true;
+    }
+    final style = (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
+        .merge(const TextStyle(fontSize: 14, fontWeight: FontWeight.w700));
+    final scaler = MediaQuery.textScalerOf(context);
+    // The room an item takes around its words: 16 on each side.
+    double room(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      return painter.width + 34;
+    }
+
+    // 4 of padding on each side of the row and 4 between the items.
+    final inner = maxWidth - 8 - 4.0 * (labels.length - 1);
+    if (!lastFitsContent) {
+      final share = inner / labels.length;
+      return labels.every((label) => room(label) <= share);
+    }
+    final shared = labels.sublist(0, labels.length - 1);
+    final left = inner - room(labels.last);
+    if (shared.isEmpty) {
+      return left >= 0;
+    }
+    return shared.every((label) => room(label) <= left / shared.length);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -222,18 +267,41 @@ class ReportSegmented extends StatelessWidget {
               : const Color(0xFFE9EEE5),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Wrap(
-          spacing: 4,
-          runSpacing: 4,
-          children: [
-            for (var i = 0; i < labels.length; i++)
-              _SegmentedItem(
-                label: labels[i],
-                selected: i == selected,
-                onTap: () => onSelected(i),
+        child: labels.length <= 3
+            ? Row(
+                children: [
+                  for (var i = 0; i < labels.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 4),
+                    if (lastFitsContent && i == labels.length - 1)
+                      _SegmentedItem(
+                        label: labels[i],
+                        selected: i == selected,
+                        onTap: () => onSelected(i),
+                      )
+                    else
+                      Expanded(
+                        child: _SegmentedItem(
+                          label: labels[i],
+                          selected: i == selected,
+                          onTap: () => onSelected(i),
+                        ),
+                      ),
+                  ],
+                ],
+              )
+            : Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  for (var i = 0; i < labels.length; i++)
+                    _SegmentedItem(
+                      label: labels[i],
+                      selected: i == selected,
+                      onTap: () => onSelected(i),
+                      minWidth: 96,
+                    ),
+                ],
               ),
-          ],
-        ),
       ),
     );
   }
@@ -244,11 +312,13 @@ class _SegmentedItem extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.minWidth = 0,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final double minWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -271,7 +341,7 @@ class _SegmentedItem extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44, minWidth: 96),
+            constraints: BoxConstraints(minHeight: 44, minWidth: minWidth),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Center(

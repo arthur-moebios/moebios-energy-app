@@ -105,8 +105,23 @@ class ApiClient {
 
   /// Battery tab in charts: gauge, projection if the grid fails now, recent
   /// charge curve and outages, per inverter.
-  Future<JsonMap> batteryView(int plantId) =>
-      _get('/plants/$plantId/reports/battery-view');
+  ///
+  /// [dayStartHour] and [dayEndHour] are the solar window the night block
+  /// starts from (server default 10h–16h); [nightDate] (yyyy-MM-dd) asks for
+  /// another night than the last one.
+  Future<JsonMap> batteryView(
+    int plantId, {
+    int? dayStartHour,
+    int? dayEndHour,
+    String? nightDate,
+  }) => _get(
+    '/plants/$plantId/reports/battery-view',
+    queryParameters: {
+      'day_start_hour': ?dayStartHour,
+      'day_end_hour': ?dayEndHour,
+      'night_date': ?nightDate,
+    },
+  );
 
   /// "E se…": simulates a scenario (more panels, more batteries, another mode,
   /// an outage) against the way the system runs today. [params] are the query

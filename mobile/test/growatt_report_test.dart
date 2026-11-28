@@ -158,7 +158,7 @@ void main() {
         await pump(tester, _devices());
 
         expect(
-          find.text('Geração medida pelo inversor on-grid'),
+          find.text('Geração do equipamento ligado à rede'),
           findsOneWidget,
         );
         expect(find.text('MIN 8000tl-x · MIN 8000TL-X(E)'), findsOneWidget);
@@ -188,23 +188,18 @@ void main() {
           findsWidgets,
         );
 
-        // 5-minute curves: PV total, strings 1 and 2, AC output.
-        expect(
-          find.text('Placas · potência total (entrada CC)'),
-          findsOneWidget,
-        );
-        expect(find.text('Placas · grupo 1'), findsOneWidget);
-        expect(find.text('Placas · grupo 2'), findsOneWidget);
-        expect(find.text('Saída do inversor (CA)'), findsWidgets);
+        // 5-minute curves: the panels together, groups 1 and 2, what goes to
+        // the grid.
+        expect(find.text('Potência total das placas'), findsOneWidget);
+        expect(find.text('Potência do grupo de placas 1'), findsOneWidget);
+        expect(find.text('Potência do grupo de placas 2'), findsOneWidget);
+        expect(find.text('Potência entregue à rede'), findsWidgets);
         expect(
           find.byKey(const ValueKey('growatt-curve-paint')),
           findsNWidgets(4),
         );
         expect(find.textContaining('48 medições'), findsNWidgets(4));
-        expect(
-          find.textContaining('média por janela de 5 minutos'),
-          findsNWidgets(4),
-        );
+        expect(find.textContaining('média a cada 5 minutos'), findsNWidgets(4));
         expect(tester.takeException(), isNull);
       },
     );
@@ -251,16 +246,16 @@ void main() {
       );
       expect(find.text('Tensão da rede · fase 1'), findsOneWidget);
       expect(find.text('Temperatura do inversor'), findsOneWidget);
-      expect(
-        find.textContaining('média por janela de 15 minutos'),
-        findsNWidgets(18),
-      );
+      expect(find.textContaining('média a cada 15 minutos'), findsNWidgets(18));
 
       await tester.tap(find.byKey(const ValueKey('growatt-technical-profile')));
       await tester.pumpAndSettle();
       expect(find.text('Potência nominal de saída'), findsOneWidget);
       expect(find.text('8 kW'), findsOneWidget);
-      expect(find.text('Faixa de operação (MPPT)'), findsOneWidget);
+      expect(
+        find.text('Faixa de tensão de cada grupo de placas'),
+        findsOneWidget,
+      );
       expect(find.text('60–550 V'), findsOneWidget);
       expect(find.text('Ficha técnica Growatt'), findsOneWidget);
     });

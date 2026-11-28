@@ -745,6 +745,7 @@ void main() {
 
     List<Override> overrides({ReportsLaunch? launch}) => [
       ...dayTimelineStandIn(),
+      ...batteryViewStandIn(),
       selectedPlantProvider.overrideWith(() => FixedPlant(1)),
       dashboardProvider(1)
           .overrideWith((ref) async => fixture('hybrid_dashboard.json')),

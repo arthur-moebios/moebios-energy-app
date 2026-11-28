@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moebios_mobile/core/network/report_query.dart';
 import 'package:moebios_mobile/core/providers.dart';
+import 'package:moebios_mobile/core/theme/app_theme.dart';
 import 'package:moebios_mobile/features/reports/reports_screen.dart';
 
 import 'day_timeline_overrides.dart';
@@ -33,7 +37,7 @@ void main() {
 
     expect(find.text('Sem inversores para comparar'), findsNothing);
     expect(find.text('Quanto o sol gerou.'), findsOneWidget);
-    expect(find.text('Geração medida pelo inversor on-grid'), findsOneWidget);
+    expect(find.text('Geração do equipamento ligado à rede'), findsOneWidget);
     expect(find.text('Energia por dia medida no inversor'), findsOneWidget);
     expect(find.byKey(const ValueKey('growatt-curve-paint')), findsWidgets);
     expect(tester.takeException(), isNull);
@@ -45,6 +49,73 @@ void main() {
     expect(query.inverterId, isNull);
     expect(query, const ReportQuery.generation(2));
     expect(query, isNot(const ReportQuery.generation(3)));
+  });
+
+  group('the tabs of Relatórios read well in both themes', () {
+    double luminance(Color c) {
+      double channel(double v) => v <= 0.03928
+          ? v / 12.92
+          : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+      return 0.2126 * channel(c.r) +
+          0.7152 * channel(c.g) +
+          0.0722 * channel(c.b);
+    }
+
+    /// WCAG contrast of [text] over [behind] (a translucent [behind] is first
+    /// laid over [base]).
+    double contrast(Color text, Color behind, Color base) {
+      final fill = Color.alphaBlend(behind, base);
+      final a = luminance(fill);
+      final b = luminance(Color.alphaBlend(text, fill));
+      final hi = math.max(a, b);
+      final lo = math.min(a, b);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+
+    for (final dark in [false, true]) {
+      testWidgets('selected tab and kicker, ${dark ? 'dark' : 'light'}', (
+        tester,
+      ) async {
+        useNarrowPhone(tester, width: 900, height: 6000);
+        addTearDown(tester.view.reset);
+        final theme = dark ? AppTheme.dark() : AppTheme.light();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              ...dayTimelineStandIn(),
+              selectedPlantProvider.overrideWith(() => FixedPlant(1)),
+              dashboardProvider(
+                1,
+              ).overrideWith((ref) async => fixture('hybrid_dashboard.json')),
+            ],
+            child: MaterialApp(
+              theme: theme,
+              home: const Scaffold(body: ReportsScreen()),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final base = theme.scaffoldBackgroundColor;
+
+        final chip = tester.widget<ChoiceChip>(
+          find.widgetWithText(ChoiceChip, 'Meu dia'),
+        );
+        expect(chip.selected, isTrue);
+        final label = chip.labelStyle!.color!;
+        expect(
+          contrast(label, chip.selectedColor!, base),
+          greaterThanOrEqualTo(4.5),
+          reason: 'selected tab',
+        );
+
+        final kicker = tester.widget<Text>(find.text('RELATÓRIOS'));
+        expect(
+          contrast(kicker.style!.color!, const Color(0x00000000), base),
+          greaterThanOrEqualTo(4.5),
+          reason: 'kicker',
+        );
+      });
+    }
   });
 
   group('plant with inverters', () {
@@ -61,6 +132,7 @@ void main() {
           const ReportsScreen(),
           overrides: [
             ...dayTimelineStandIn(),
+            ...batteryViewStandIn(),
             selectedPlantProvider.overrideWith(() => FixedPlant(1)),
             dashboardProvider(1)
                 .overrideWith((ref) async => fixture('hybrid_dashboard.json')),
@@ -73,80 +145,33 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets(
-      'battery tab: forecast message, tips and basis, no battery volts',
-      (tester) async {
-        await pump(tester);
-        await tester.tap(find.text('Bateria'));
-        await tester.pumpAndSettle();
-
-        // Runtime of right now, with where it comes from.
-        expect(find.text('Autonomia agora'), findsOneWidget);
-        expect(find.text('~3 h 35 min'), findsOneWidget);
-        expect(
-          find.text('até ~03:22 da madrugada\npelo consumo de agora (694 W)'),
-          findsOneWidget,
-        );
-        // Same forecast block as the web.
-        expect(
-          find.text('Previsão da bateria agora · pelo consumo de agora'),
-          findsOneWidget,
-        );
-        expect(
-          find.textContaining('Com o consumo de agora (~690 W)'),
-          findsOneWidget,
-        );
-        expect(
-          find.textContaining('Evite aparelhos de alto consumo'),
-          findsOneWidget,
-        );
-        expect(
-          find.textContaining('Com base em 14 dias de consumo'),
-          findsOneWidget,
-        );
-
-        // The outdated wording and the battery voltage are gone.
-        expect(find.textContaining('Com consumo médio recente'), findsNothing);
-        expect(find.text('Tensão da bateria'), findsNothing);
-        expect(find.text('Corrente da bateria'), findsNothing);
-        expect(find.text('Descarregando a bateria com'), findsOneWidget);
-        expect(find.text('15,0 A'), findsOneWidget);
-        expect(find.text('Potência de descarga: 778 W'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets('without a forecast text it explains the runtime of now', (
+    testWidgets('battery tab: the charts first, the chosen cycle below', (
       tester,
     ) async {
-      final data = fixture('hybrid_dashboard.json');
-      for (final inverter in (data['inverters'] as List).cast<Map>()) {
-        ((inverter['battery_estimate'] as Map)['forecast'] as Map)['message'] =
-            null;
-      }
-      // Wide enough for the existing filter row, whose layout is not under test
-      // (flutter_test draws every glyph one em wide).
-      useNarrowPhone(tester, width: 900, height: 12000);
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        app(
-          const ReportsScreen(),
-          overrides: [
-            ...dayTimelineStandIn(),
-            selectedPlantProvider.overrideWith(() => FixedPlant(1)),
-            dashboardProvider(1).overrideWith((ref) async => data),
-            energyReportProvider.overrideWith(
-              (ref, query) async => fixture('hybrid_report.json'),
-            ),
-          ],
-        ),
-      );
-      await tester.pumpAndSettle();
+      await pump(tester);
       await tester.tap(find.text('Bateria'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Autonomia indicativa agora'), findsOneWidget);
-      expect(find.textContaining('Com consumo médio recente'), findsNothing);
+      // The charts of the new screen (a plant with no battery here: its own
+      // message) come first and the cycle of the chosen day stays below.
+      expect(find.text('A sua bateria.'), findsOneWidget);
+      expect(
+        find.text('Esta planta não tem bateria para mostrar'),
+        findsOneWidget,
+      );
+      final charts = tester.getTopLeft(
+        find.text('Esta planta não tem bateria para mostrar'),
+      );
+      final cycle = tester.getTopLeft(find.text('Período escolhido'));
+      expect(charts.dy, lessThan(cycle.dy));
+      expect(find.text('Consumo no período escolhido'), findsOneWidget);
+      expect(find.text('Simulação com bateria cheia às 16h'), findsOneWidget);
+      // What the new screen says better is gone from the cycle part.
+      expect(find.text('Autonomia agora'), findsNothing);
+      expect(find.text('Tensão da bateria'), findsNothing);
+      expect(find.text('Corrente da bateria'), findsNothing);
+      expect(find.text('Carga usada no cálculo'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('the on-grid history appears under the report when present', (
@@ -160,14 +185,45 @@ void main() {
       await tester.tap(find.text('Planejamento'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Geração medida pelo inversor on-grid'), findsOneWidget);
+      expect(find.text('Geração do equipamento ligado à rede'), findsOneWidget);
     });
+
+    testWidgets(
+      'Simulações and Bateria say "Horas de sol" and "Resto do dia"',
+      (tester) async {
+        await pump(tester);
+        for (final tab in ['Simulações', 'Bateria']) {
+          await tester.tap(find.text(tab));
+          await tester.pumpAndSettle();
+          expect(find.text('HORAS DE SOL'), findsOneWidget, reason: tab);
+          expect(find.text('RESTO DO DIA'), findsOneWidget, reason: tab);
+          for (final old in [
+            'Complementar',
+            'NOITE',
+            'Janela solar',
+            'cobertura',
+          ]) {
+            expect(
+              find.textContaining(old),
+              findsNothing,
+              reason: '$tab: $old',
+            );
+          }
+          expect(tester.takeException(), isNull);
+        }
+        // The hours of sun are chosen with the words of the website.
+        await tester.tap(find.text('Simulações'));
+        await tester.pumpAndSettle();
+        expect(find.text('Início das horas de sol'), findsOneWidget);
+        expect(find.text('Fim das horas de sol'), findsOneWidget);
+      },
+    );
 
     testWidgets('no on-grid section for a plant without generation devices', (
       tester,
     ) async {
       await pump(tester);
-      expect(find.text('Geração medida pelo inversor on-grid'), findsNothing);
+      expect(find.text('Geração do equipamento ligado à rede'), findsNothing);
     });
   });
 }

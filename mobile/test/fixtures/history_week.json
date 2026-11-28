@@ -1,0 +1,206 @@
+{
+ "timezone": "America/Sao_Paulo",
+ "days": 7,
+ "start": "2026-11-27T19:43:00-03:00",
+ "generated_at": "2026-11-27T22:43:00+00:00",
+ "inverter_ids": [
+  1
+ ],
+ "max_gap_seconds": 90,
+ "periods": [
+  {
+   "date": "2026-11-21",
+   "period": "day",
+   "start": "2026-11-21T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 2.58,
+   "coverage_percent": 100.0,
+   "load_seconds": 18000,
+   "expected_sensor_seconds": 18000
+  },
+  {
+   "date": "2026-11-21",
+   "period": "night",
+   "start": "2026-11-21T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 11.13,
+   "coverage_percent": 100.0,
+   "load_seconds": 68400,
+   "expected_sensor_seconds": 68400
+  },
+  {
+   "date": "2026-11-22",
+   "period": "day",
+   "start": "2026-11-22T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 3.31,
+   "coverage_percent": 100.0,
+   "load_seconds": 18000,
+   "expected_sensor_seconds": 18000
+  },
+  {
+   "date": "2026-11-22",
+   "period": "night",
+   "start": "2026-11-22T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 12.4,
+   "coverage_percent": 100.0,
+   "load_seconds": 68400,
+   "expected_sensor_seconds": 68400
+  },
+  {
+   "date": "2026-11-23",
+   "period": "day",
+   "start": "2026-11-23T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 2.46,
+   "coverage_percent": 100.0,
+   "load_seconds": 18000,
+   "expected_sensor_seconds": 18000
+  },
+  {
+   "date": "2026-11-23",
+   "period": "night",
+   "start": "2026-11-23T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 11.6,
+   "coverage_percent": 100.0,
+   "load_seconds": 68400,
+   "expected_sensor_seconds": 68400
+  },
+  {
+   "date": "2026-11-24",
+   "period": "day",
+   "start": "2026-11-24T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 3.18,
+   "coverage_percent": 100.0,
+   "load_seconds": 18000,
+   "expected_sensor_seconds": 18000
+  },
+  {
+   "date": "2026-11-24",
+   "period": "night",
+   "start": "2026-11-24T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 12.5,
+   "coverage_percent": 100.0,
+   "load_seconds": 68400,
+   "expected_sensor_seconds": 68400
+  },
+  {
+   "date": "2026-11-25",
+   "period": "day",
+   "start": "2026-11-25T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 2.84,
+   "coverage_percent": 100.0,
+   "load_seconds": 18000,
+   "expected_sensor_seconds": 18000
+  },
+  {
+   "date": "2026-11-25",
+   "period": "night",
+   "start": "2026-11-25T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 11.4,
+   "coverage_percent": 100.0,
+   "load_seconds": 68400,
+   "expected_sensor_seconds": 68400
+  },
+  {
+   "date": "2026-11-26",
+   "period": "day",
+   "start": "2026-11-26T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 2.58,
+   "coverage_percent": 100.0,
+   "load_seconds": 18000,
+   "expected_sensor_seconds": 18000
+  },
+  {
+   "date": "2026-11-26",
+   "period": "night",
+   "start": "2026-11-26T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 11.13,
+   "coverage_percent": 100.0,
+   "load_seconds": 68400,
+   "expected_sensor_seconds": 68400
+  },
+  {
+   "date": "2026-11-27",
+   "period": "day",
+   "start": "2026-11-27T09:00:00-03:00",
+   "complete": true,
+   "consumption_kwh": 0.96,
+   "coverage_percent": 100.0,
+   "load_seconds": 18000,
+   "expected_sensor_seconds": 18000
+  },
+  {
+   "date": "2026-11-27",
+   "period": "night",
+   "start": "2026-11-27T09:00:00-03:00",
+   "complete": false,
+   "consumption_kwh": 3.4,
+   "coverage_percent": 100.0,
+   "load_seconds": 68400,
+   "expected_sensor_seconds": 68400
+  }
+ ],
+ "period_averages": {
+  "day": {
+   "consumption_kwh": 2.8467,
+   "coverage_percent": 100,
+   "complete_periods": 7
+  },
+  "night": {
+   "consumption_kwh": 11.6,
+   "coverage_percent": 100,
+   "complete_periods": 6
+  }
+ },
+ "hourly": [],
+ "hourly_totals": {},
+ "last_24_hours": null,
+ "selected_date": null,
+ "autonomy": [],
+ "suggestions": [],
+ "day_start_hour": 9,
+ "day_end_hour": 14,
+ "scale": "day",
+ "date_mode": "day",
+ "inverters": [
+  {
+   "id": 1,
+   "name": "Inversor 1",
+   "nickname": "127v",
+   "plant_id": 1
+  },
+  {
+   "id": 2,
+   "name": "Inversor 2",
+   "nickname": "220v",
+   "plant_id": 1
+  }
+ ],
+ "solar_potential": {
+  "installed_kwp": 3.68,
+  "estimated_generation_kwh_per_day": 12.22,
+  "registered_module_count": 8,
+  "reference_module_wp": 460,
+  "annual_average_generation_kwh_per_kwp_day": 3.4,
+  "current_month_generation_kwh_per_kwp_day": 3.32,
+  "month": 11,
+  "resource_source": "PVGIS · média histórica",
+  "resource_period": "2005–2023",
+  "observed_average_day_consumption_kwh": 3.06,
+  "observed_average_day_generation_kwh": 0,
+  "possible_battery_charge_kwh_per_day": null,
+  "quality_days": 7,
+  "arrays": 2
+ },
+ "solar_recommendation_status": "ok",
+ "generation_only_devices": []
+}

@@ -19,7 +19,7 @@ DateTime brasiliaDay(DateTime instant) =>
 /// How many days of history are listed before the user asks for all of them.
 const int growattVisibleDays = 14;
 
-/// Generation measured by the Growatt on-grid inverter: daily history (up to
+/// Generation measured by the Growatt grid-tied inverter: daily history (up to
 /// 45 days, 14 shown first), 5-minute curves of PV input, each panel string
 /// and AC output, 15-minute curves of grid and temperatures, and the model's
 /// technical sheet.
@@ -38,11 +38,12 @@ class GrowattReportSection extends StatelessWidget {
       key: const ValueKey('growatt-report-section'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeading('Geração medida pelo inversor on-grid'),
+        const SectionHeading('Geração do equipamento ligado à rede'),
         Text(
-          'Estes números vêm do próprio inversor Growatt: a leitura direta '
-          '(a cada minuto) e o histórico do portal Growatt. Eles ficam '
-          'separados para você ver de onde cada número vem.',
+          'Este equipamento só gera energia e a entrega para a rede; não tem '
+          'bateria. Os valores abaixo são o último envio recebido dele. '
+          'Ficam separados a leitura direta (a cada minuto) e o histórico do '
+          'portal Growatt, para você ver de onde cada número vem.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -151,15 +152,15 @@ class _GrowattDeviceReportCardState extends State<GrowattDeviceReportCard> {
                       note: 'Desde a instalação',
                     ),
                     tile(
-                      'Saída do inversor (CA)',
+                      'Potência entregue agora',
                       formatPower(energy['ac_power_w']),
-                      note: 'Potência agora',
+                      note: 'Enviada para a rede',
                       tint: AppTheme.green,
                     ),
                     tile(
-                      'Placas solares (CC)',
+                      'Potência das placas agora',
                       formatPower(energy['pv_input_power_w']),
-                      note: 'Potência agora',
+                      note: 'Energia que entra pelas placas',
                       tint: AppTheme.orange,
                     ),
                     tile(
@@ -185,22 +186,22 @@ class _GrowattDeviceReportCardState extends State<GrowattDeviceReportCard> {
             _portalDays(context, device),
             _localDays(context, device),
             GrowattCurveChart(
-              title: 'Placas · potência total (entrada CC)',
+              title: 'Potência total das placas',
               points: device.pvCurve,
               color: AppTheme.orange,
             ),
             GrowattCurveChart(
-              title: 'Placas · grupo 1',
+              title: 'Potência do grupo de placas 1',
               points: device.pv1Curve,
               color: AppTheme.orange,
             ),
             GrowattCurveChart(
-              title: 'Placas · grupo 2',
+              title: 'Potência do grupo de placas 2',
               points: device.pv2Curve,
               color: AppTheme.orange,
             ),
             GrowattCurveChart(
-              title: 'Saída do inversor (CA)',
+              title: 'Potência entregue à rede',
               points: device.acCurve,
               color: AppTheme.green,
             ),
@@ -329,8 +330,8 @@ class _GrowattDeviceReportCardState extends State<GrowattDeviceReportCard> {
           context,
           'Energia por dia medida no inversor',
           'Último valor de cada dia, lido direto do equipamento · ${days.length} dias. '
-              '"Saída" é a energia que sai do inversor (CA); "Placas" é a que as '
-              'placas produzem (CC). Autoconsumo, rede e carga são leituras do '
+              '"Saída" é a energia que sai do inversor; "Placas" é a que as '
+              'placas produzem. Autoconsumo, rede e carga são leituras do '
               'inversor, não o consumo validado da casa.',
         ),
         for (final day in shown)
@@ -387,7 +388,7 @@ class _GrowattDeviceReportCardState extends State<GrowattDeviceReportCard> {
           color: colors[index++ % colors.length],
           unit: field.unit,
           decimals: field.decimals,
-          averageLabel: 'média por janela de 15 minutos',
+          averageLabel: 'média a cada 15 minutos',
         ),
       );
     }
@@ -403,7 +404,7 @@ class _GrowattDeviceReportCardState extends State<GrowattDeviceReportCard> {
           tilePadding: EdgeInsets.zero,
           childrenPadding: EdgeInsets.zero,
           title: const Text(
-            'Histórico complementar · placas, rede, fluxos e temperaturas',
+            'Mais medições · placas, rede, fluxo e temperaturas',
           ),
           children: charts,
         ),
@@ -537,21 +538,21 @@ class _TechnicalProfile extends StatelessWidget {
     final rows = <(String, String)>[
       (
         'Potência máxima de placas recomendada',
-        number('maximum_recommended_pv_power_kwp', 0, 'kWp'),
+        number('maximum_recommended_pv_power_kwp', 0, 'kW'),
       ),
       ('Potência nominal de saída', number('rated_ac_power_kw', 0, 'kW')),
       ('Tensão máxima das placas', number('maximum_dc_voltage_v', 0, 'V')),
       (
-        'Faixa de operação (MPPT)',
+        'Faixa de tensão de cada grupo de placas',
         '${formatValue(values['mppt_voltage_min_v'], decimals: 0)}–${formatValue(values['mppt_voltage_max_v'], decimals: 0, suffix: ' V')}',
       ),
-      ('Rastreadores MPPT', formatValue(values['mppt_count'], decimals: 0)),
+      ('Grupos de placas', formatValue(values['mppt_count'], decimals: 0)),
       ('Corrente máxima de saída', number('maximum_ac_current_a', 1, 'A')),
       (
         'Potência aparente máxima',
         number('maximum_ac_apparent_power_kva', 0, 'kVA'),
       ),
-      ('Eficiência máxima', number('maximum_efficiency_percent', 1, '%')),
+      ('Rendimento máximo', number('maximum_efficiency_percent', 1, '%')),
     ];
     final source = profile.source;
     return Padding(

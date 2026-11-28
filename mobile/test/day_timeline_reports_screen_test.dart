@@ -15,6 +15,8 @@ class _FakeApi extends ApiClient {
 
   int dayCalls = 0;
   int outlookCalls = 0;
+  int batteryCalls = 0;
+  final dayDates = <String?>[];
 
   @override
   Future<JsonMap> dayTimeline(
@@ -23,7 +25,19 @@ class _FakeApi extends ApiClient {
     int? inverterId,
   }) async {
     dayCalls++;
+    dayDates.add(date);
     return fixture('day_timeline_today.json');
+  }
+
+  @override
+  Future<JsonMap> batteryView(
+    int plantId, {
+    int? dayStartHour,
+    int? dayEndHour,
+    String? nightDate,
+  }) async {
+    batteryCalls++;
+    return fixture('battery_view_normal.json');
   }
 
   @override
@@ -112,7 +126,9 @@ void main() {
     await tester.tap(find.text('Histórico'));
     await tester.pumpAndSettle();
     expect(selected(tester, 'Histórico'), isTrue);
-    expect(find.text('Visualização'), findsOneWidget);
+    // Its own choices, in the words of the website.
+    expect(find.text('Como quer acompanhar?'), findsOneWidget);
+    expect(find.text('Visualização'), findsNothing);
     expect(energyQueries.last.scale, 'date');
     expect(find.text('Hoje, sex 27/11'), findsNothing);
 
@@ -144,6 +160,57 @@ void main() {
           .read(reportsLaunchProvider),
       isNull,
     );
+    // The cycle asked for comes first, the charts of the tab below it, on
+    // the inverter the dashboard named.
+    final cycle = tester.getTopLeft(find.text('Período escolhido'));
+    final charts = tester.getTopLeft(find.text('Bateria agora'));
+    expect(cycle.dy, lessThan(charts.dy));
+    expect(find.text('Cheia e parada'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the Bateria tab shows the charts, the cycle waits below', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Bateria'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('A sua bateria.'), findsOneWidget);
+    expect(api.batteryCalls, 1);
+    final charts = tester.getTopLeft(find.text('Bateria agora'));
+    final cycle = tester.getTopLeft(find.text('Período escolhido'));
+    expect(charts.dy, lessThan(cycle.dy));
+    // The inverter chosen on the charts is the one of the cycle too.
+    expect(energyQueries.last.inverterId, 1);
+    await tester.tap(find.text('Inversor B'));
+    await tester.pumpAndSettle();
+    expect(energyQueries.last.inverterId, 2);
+    expect(find.text('Cheia e parada'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('"Ver esse dia" of an outage opens that day in Meu dia', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Bateria'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Inversor B'));
+    await tester.pumpAndSettle();
+    api.dayDates.clear();
+
+    final open = find.text('Ver esse dia ›').first;
+    await tester.ensureVisible(open);
+    await tester.pumpAndSettle();
+    await tester.tap(open);
+    await tester.pumpAndSettle();
+
+    expect(selected(tester, 'Meu dia'), isTrue);
+    expect(api.dayDates, ['2026-11-26']);
+    expect(find.text('Cheia e parada'), findsNothing);
+    // The inverter of the outage is the one opened.
+    expect(find.text('Inversor B'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 

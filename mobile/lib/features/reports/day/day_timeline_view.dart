@@ -11,9 +11,17 @@ import 'day_timeline_provider.dart';
 /// house hour by hour, the consumption curve, whether the grid and the sun
 /// were there. Every sentence and number comes from the server.
 class DayTimelineView extends ConsumerStatefulWidget {
-  const DayTimelineView({required this.plantId, this.initialDate, super.key});
+  const DayTimelineView({
+    required this.plantId,
+    this.initialDate,
+    this.initialInverterId,
+    super.key,
+  });
 
   final int plantId;
+
+  /// The inverter to open on (the first one with readings when null).
+  final int? initialInverterId;
 
   /// yyyy-MM-dd of the day to open first; today when null.
   final String? initialDate;
@@ -25,7 +33,7 @@ class DayTimelineView extends ConsumerStatefulWidget {
 class _DayTimelineViewState extends ConsumerState<DayTimelineView> {
   /// yyyy-MM-dd of the day being shown; null is today.
   late String? _date = widget.initialDate;
-  int? _inverterId;
+  late int? _inverterId = widget.initialInverterId;
   int? _cursor;
 
   DayQuery get _query => (widget.plantId, _date);

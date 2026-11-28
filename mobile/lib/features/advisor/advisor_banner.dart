@@ -4,8 +4,8 @@ import 'advisor_models.dart';
 import 'advisor_section.dart';
 
 /// A compact strip for the top of the overview when the advisories are
-/// "atenção" or "urgente": icon, the word, the server's title and at most two
-/// lines of its text. Touch to go to "Avisos do momento". When everything is
+/// "atenção" or "urgente": icon, the word, the server's title and at most
+/// three lines of its text. Touch to go to "Avisos do momento". When everything is
 /// fine nothing is drawn.
 class AdvisorTopBanner extends StatelessWidget {
   const AdvisorTopBanner({required this.advisories, this.onTap, super.key});
@@ -85,7 +85,7 @@ class AdvisorTopBanner extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 2),
                             child: Text(
                               text,
-                              maxLines: 2,
+                              maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.bodyMedium,
                             ),
@@ -114,7 +114,7 @@ class AdvisorTopBanner extends StatelessWidget {
 
 /// The server starts the summary sentence with the inverter ("Inversor B: A
 /// rede caiu..."), which the title above already says ("Rede fora: Inversor
-/// B"). Leaving the repeated name out gives the two lines to the facts.
+/// B"). Leaving the repeated name out gives the three lines to the facts.
 String _withoutInverterPrefix(Advisories advisories) {
   final summary = advisories.summary;
   final name = advisories.forInverter(summary.inverterId)?.name ?? '';

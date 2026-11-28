@@ -154,7 +154,7 @@ class GrowattDeviceReport {
     }
     return GrowattDeviceReport(
       id: int.tryParse('${json['id']}'),
-      name: json['name']?.toString() ?? 'Inversor on-grid',
+      name: json['name']?.toString() ?? 'Inversor ligado à rede',
       model: json['model']?.toString(),
       latestEnergy: asJsonMap(json['latest_energy']),
       portalDays: portalDays,

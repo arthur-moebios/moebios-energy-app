@@ -1,0 +1,290 @@
+{
+ "timezone": "America/Sao_Paulo",
+ "days": 7,
+ "start": "2026-11-27T19:43:00-03:00",
+ "generated_at": "2026-11-27T22:43:00+00:00",
+ "inverter_ids": [
+  1
+ ],
+ "max_gap_seconds": 90,
+ "periods": [],
+ "period_averages": {},
+ "hourly": [
+  {
+   "start": "2026-11-27T00:00:00-03:00",
+   "label": "00:00",
+   "consumption_kwh": 0.62,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T01:00:00-03:00",
+   "label": "01:00",
+   "consumption_kwh": 0.58,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T02:00:00-03:00",
+   "label": "02:00",
+   "consumption_kwh": 0.44,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T03:00:00-03:00",
+   "label": "03:00",
+   "consumption_kwh": 0.4,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T04:00:00-03:00",
+   "label": "04:00",
+   "consumption_kwh": 0.46,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T05:00:00-03:00",
+   "label": "05:00",
+   "consumption_kwh": 0.38,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T06:00:00-03:00",
+   "label": "06:00",
+   "consumption_kwh": 0.36,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T07:00:00-03:00",
+   "label": "07:00",
+   "consumption_kwh": 0.46,
+   "solar_kwh": 0.0,
+   "coverage_percent": 82.0,
+   "solar_coverage_percent": 82.0,
+   "covered_seconds": 2952.0,
+   "solar_covered_seconds": 2952.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T08:00:00-03:00",
+   "label": "08:00",
+   "consumption_kwh": 0.48,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T09:00:00-03:00",
+   "label": "09:00",
+   "consumption_kwh": 0.54,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T10:00:00-03:00",
+   "label": "10:00",
+   "consumption_kwh": 0.44,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T11:00:00-03:00",
+   "label": "11:00",
+   "consumption_kwh": 1.87,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T12:00:00-03:00",
+   "label": "12:00",
+   "consumption_kwh": 0.56,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T13:00:00-03:00",
+   "label": "13:00",
+   "consumption_kwh": 0.52,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T14:00:00-03:00",
+   "label": "14:00",
+   "consumption_kwh": 0.5,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T15:00:00-03:00",
+   "label": "15:00",
+   "consumption_kwh": 0.49,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T16:00:00-03:00",
+   "label": "16:00",
+   "consumption_kwh": 0.62,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T17:00:00-03:00",
+   "label": "17:00",
+   "consumption_kwh": 0.78,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T18:00:00-03:00",
+   "label": "18:00",
+   "consumption_kwh": 0.9,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  },
+  {
+   "start": "2026-11-27T19:00:00-03:00",
+   "label": "19:00",
+   "consumption_kwh": 0.74,
+   "solar_kwh": 0.0,
+   "coverage_percent": 100.0,
+   "solar_coverage_percent": 100.0,
+   "covered_seconds": 3600.0,
+   "solar_covered_seconds": 3600.0,
+   "expected_seconds": 3600.0
+  }
+ ],
+ "hourly_totals": {
+  "day": {
+   "period": "day",
+   "consumption_kwh": 3.93,
+   "coverage_percent": 100,
+   "covered_seconds": 18000.0,
+   "expected_seconds": 18000.0
+  },
+  "night": {
+   "period": "night",
+   "consumption_kwh": 8.21,
+   "coverage_percent": 98.8,
+   "covered_seconds": 53352.0,
+   "expected_seconds": 54000.0
+  }
+ },
+ "last_24_hours": null,
+ "selected_date": "2026-11-27",
+ "autonomy": [],
+ "suggestions": [],
+ "day_start_hour": 9,
+ "day_end_hour": 14,
+ "scale": "date",
+ "date_mode": "day",
+ "inverters": [
+  {
+   "id": 1,
+   "name": "Inversor 1",
+   "nickname": "127v",
+   "plant_id": 1
+  },
+  {
+   "id": 2,
+   "name": "Inversor 2",
+   "nickname": "220v",
+   "plant_id": 1
+  }
+ ],
+ "solar_potential": {
+  "installed_kwp": 3.68,
+  "estimated_generation_kwh_per_day": 12.22,
+  "registered_module_count": 8,
+  "reference_module_wp": 460,
+  "annual_average_generation_kwh_per_kwp_day": 3.4,
+  "current_month_generation_kwh_per_kwp_day": 3.32,
+  "month": 11,
+  "resource_source": "PVGIS · média histórica",
+  "resource_period": "2005–2023",
+  "observed_average_day_consumption_kwh": 3.06,
+  "observed_average_day_generation_kwh": 0,
+  "possible_battery_charge_kwh_per_day": null,
+  "quality_days": 7,
+  "arrays": 2
+ },
+ "solar_recommendation_status": "ok",
+ "generation_only_devices": []
+}

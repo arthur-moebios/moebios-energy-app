@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:moebios_mobile/features/reports/battery/battery_view_models.dart';
+import 'package:moebios_mobile/features/reports/battery/battery_view_provider.dart';
 import 'package:moebios_mobile/features/reports/day/day_timeline_models.dart';
 import 'package:moebios_mobile/features/reports/day/day_timeline_provider.dart';
+
+import 'support.dart';
 
 /// Relatórios opens on "Meu dia", which asks the server for the day. Tests of
 /// the other views answer that call with an empty day, so nothing waits on the
@@ -8,5 +12,14 @@ import 'package:moebios_mobile/features/reports/day/day_timeline_provider.dart';
 List<Override> dayTimelineStandIn() => [
   dayTimelineProvider.overrideWith(
     (ref, query) async => const DayTimelineResult.empty(message: 'Sem dia.'),
+  ),
+];
+
+/// The same for the charts of the Bateria tab: a plant with no battery is a
+/// short answer that leaves the cycle below it to the test.
+List<Override> batteryViewStandIn() => [
+  batteryViewProvider.overrideWith(
+    (ref, query) async =>
+        BatteryViewData.fromJson(fixture('battery_view_on_grid.json')),
   ),
 ];
