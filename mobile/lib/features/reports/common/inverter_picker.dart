@@ -62,18 +62,34 @@ class InverterPicker extends StatelessWidget {
         }
         final current =
             inverterId ?? (wholeOption ? wholePlant : inverters.first.id);
+        final entries = <(int, String)>[
+          for (final item in inverters) (item.id, item.name),
+          if (wholeOption) (wholePlant, 'Planta inteira'),
+        ];
         return DropdownButtonFormField<int>(
           key: ValueKey('$keyPrefix-inverter-$current'),
           initialValue: current,
           isExpanded: true,
+          // Lines as tall as the name needs, in the list and in the field (the
+          // "dense" field is one line high).
+          itemHeight: null,
+          isDense: false,
           decoration: const InputDecoration(labelText: 'Inversor'),
           items: [
-            for (final item in inverters)
-              DropdownMenuItem(value: item.id, child: Text(item.name)),
-            if (wholeOption)
-              const DropdownMenuItem(
-                value: wholePlant,
-                child: Text('Planta inteira'),
+            for (final (value, name) in entries)
+              DropdownMenuItem(
+                value: value,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(name),
+                ),
+              ),
+          ],
+          selectedItemBuilder: (context) => [
+            for (final (_, name) in entries)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(name, softWrap: true),
               ),
           ],
           onChanged: (value) {

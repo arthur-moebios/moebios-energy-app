@@ -63,6 +63,23 @@ final _thisYear = DateTime.now().year;
 
 final _history47 = (withData: 47, first: '$_thisYear-10-12', sun: 46, rest: 46);
 
+/// The answer of Modos for an inverter whose history covers the period: no
+/// notice. [old] is an answer from before the days of history were sent.
+ModesReport _modes({bool old = false}) {
+  final json = fixture('modes_127v.json');
+  if (old) {
+    json
+      ..remove('days_requested')
+      ..remove('days_with_data')
+      ..remove('first_day');
+  } else {
+    json
+      ..['days_requested'] = 7
+      ..['days_with_data'] = 7;
+  }
+  return ModesReport.fromJson(json);
+}
+
 /// What the screens are asked, and what they get.
 class _Server {
   final energy = <ReportQuery>[];
@@ -134,11 +151,7 @@ Future<_Server> _pump(
         modesProvider.overrideWith((ref, query) {
           srv.modes.add(query);
           final handler = srv.modesHandler;
-          return handler != null
-              ? handler(srv, query)
-              : Future.value(
-                  ModesReport.fromJson(fixture('modes_response.json')),
-                );
+          return handler != null ? handler(srv, query) : Future.value(_modes());
         }),
       ],
       child: MaterialApp(
@@ -528,7 +541,7 @@ void main() {
       await _choose(tester, 90);
       expect(server.modes.last.days, 90);
       expect(server.modes.last.inverterId, isNotNull);
-      expect(find.text('O dia médio vem dos últimos 3 meses.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('average-period-90')), findsOneWidget);
     });
 
     testWidgets('the other tabs keep asking for the usual 7', (tester) async {
@@ -690,7 +703,7 @@ void main() {
     testWidgets('Modos says it from the top of its answer', (tester) async {
       final server = _Server()
         ..modesHandler = (s, query) async {
-          final json = fixture('modes_response.json');
+          final json = fixture('modes_127v.json');
           json['days_requested'] = query.days;
           json['days_with_data'] = 20;
           json['first_day'] = '$_thisYear-11-09';
@@ -705,7 +718,6 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('O dia médio vem dos últimos 3 meses.'), findsOneWidget);
     });
 
     testWidgets('nothing when the history covers the period', (tester) async {
@@ -731,8 +743,7 @@ void main() {
               ..remove('first_day');
           }
         }
-        ..modesHandler = (s, query) async =>
-            ModesReport.fromJson(fixture('modes_response.json'));
+        ..modesHandler = (s, query) async => _modes(old: true);
       await _pump(tester, saved: 180, server: server);
       for (final tab in ['Simulações', 'Planejamento', 'Modos']) {
         await _tab(tester, tab);
@@ -804,23 +815,22 @@ void main() {
     ) async {
       final gate = Completer<ModesReport>();
       final server = _Server()
-        ..modesHandler = (s, query) => query.days == 365
-            ? gate.future
-            : Future.value(
-                ModesReport.fromJson(fixture('modes_response.json')),
-              );
+        ..modesHandler = (s, query) =>
+            query.days == 365 ? gate.future : Future.value(_modes());
       await _pump(tester, server: server);
       await _tab(tester, 'Modos');
-      expect(find.text('Modos de operação'), findsOneWidget);
+      expect(find.text('Em que modo está agora?'), findsOneWidget);
       await _choose(tester, 365);
       await tester.pump();
       expect(find.text('Calculando a média de 12 meses…'), findsOneWidget);
-      expect(find.text('Modos de operação'), findsNothing);
+      // The controls stay, the numbers of the other period do not.
+      expect(find.text('Compare os modos de operação'), findsOneWidget);
+      expect(find.text('Em que modo está agora?'), findsNothing);
       expect(find.byKey(const ValueKey('average-period-365')), findsOneWidget);
-      gate.complete(ModesReport.fromJson(fixture('modes_response.json')));
+      gate.complete(_modes());
       await tester.pumpAndSettle();
       expect(find.text('Calculando a média de 12 meses…'), findsNothing);
-      expect(find.text('Modos de operação'), findsOneWidget);
+      expect(find.text('Em que modo está agora?'), findsOneWidget);
     });
 
     testWidgets('if it fails: "Tentar de novo", and the controls stay', (
@@ -862,7 +872,7 @@ void main() {
               type: DioExceptionType.receiveTimeout,
             );
           }
-          return ModesReport.fromJson(fixture('modes_response.json'));
+          return _modes();
         };
       await _pump(tester, server: server);
       await _tab(tester, 'Modos');
@@ -871,7 +881,7 @@ void main() {
       fail = false;
       await tester.tap(find.text('Tentar de novo'));
       await tester.pumpAndSettle();
-      expect(find.text('Modos de operação'), findsOneWidget);
+      expect(find.text('Em que modo está agora?'), findsOneWidget);
     });
 
     testWidgets(
@@ -924,9 +934,7 @@ void main() {
       final server = _Server()
         ..modesHandler = (s, query) {
           if (query.days == 7) {
-            return Future.value(
-              ModesReport.fromJson(fixture('modes_response.json')),
-            );
+            return Future.value(_modes());
           }
           return (gate[query.days] = Completer()).future;
         };
@@ -935,19 +943,28 @@ void main() {
       await _choose(tester, 30);
       await _choose(tester, 180, from: 30);
 
-      ModesReport answer(int days) {
-        final json = fixture('modes_response.json');
+      // Each answer says how many days of history are behind it.
+      ModesReport answer(int days, int withData) {
+        final json = fixture('modes_127v.json');
         json['days_requested'] = days;
+        json['days_with_data'] = withData;
+        json['first_day'] = '$_thisYear-11-09';
         return ModesReport.fromJson(json);
       }
 
-      gate[180]!.complete(answer(180));
+      gate[180]!.complete(answer(180, 20));
       await tester.pumpAndSettle();
-      expect(find.text('O dia médio vem dos últimos 6 meses.'), findsOneWidget);
-      gate[30]!.complete(answer(30));
+      expect(
+        find.textContaining('medição desde 09/11: 20 dias'),
+        findsOneWidget,
+      );
+      gate[30]!.complete(answer(30, 5));
       await tester.pumpAndSettle();
-      expect(find.text('O dia médio vem dos últimos 6 meses.'), findsOneWidget);
-      expect(find.text('O dia médio vem dos últimos 30 dias.'), findsNothing);
+      expect(
+        find.textContaining('medição desde 09/11: 20 dias'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('medição desde 09/11: 5 dias'), findsNothing);
     });
   });
 

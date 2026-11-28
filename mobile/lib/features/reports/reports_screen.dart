@@ -271,7 +271,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   ? 'O consumo e as placas.'
                   : isSimulation
                   ? 'E se eu mudar o sistema?'
-                  : 'Consumo, do seu jeito.',
+                  : 'Os modos do inversor.',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 6),
@@ -288,7 +288,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   ? 'Quanto a casa gasta nas horas de sol e no resto do dia, e quantas placas dariam conta.'
                   : isSimulation
                   ? 'Escolha o inversor, mexa nos números e veja o que muda logo abaixo. Nada aqui altera o seu cadastro.'
-                  : 'Escolha um equipamento e um dia. Cada número vem das leituras gravadas.',
+                  : 'Como a casa seria atendida em cada modo de operação, em gráficos.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -298,7 +298,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             const SizedBox(height: 12),
             if (isBattery && !_cycleOnTop)
               ..._batteryCharts(plantId, chosenInverter, after: false),
-            if (!ownsScreen) ...[
+            if (!ownsScreen && !isModes) ...[
               if (isBattery) ...[SectionHeading('Período escolhido')],
               if (isHistory)
                 _historyControls(
@@ -323,7 +323,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   ref.watch(energyReportProvider(request)).value,
                 )
               else
-                _filters(context, inverters, chosenInverter, period),
+                _filters(context, inverters, chosenInverter),
               const SizedBox(height: 16),
             ],
             if (isDay)
@@ -354,6 +354,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     plantId: plantId,
                     inverterId: chosenInverter,
                     days: period,
+                    inverters: [
+                      for (final inverter in inverters)
+                        (
+                          id: int.tryParse('${inverter['id']}') ?? 0,
+                          name: _inverterLabel(inverter),
+                        ),
+                    ],
+                    onInverter: (id) => setState(() => _inverterId = id),
+                    onPeriod: _choosePeriod,
                   ),
                 ),
               )
@@ -497,7 +506,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     BuildContext context,
     List<Map<String, dynamic>> inverters,
     int chosenInverter,
-    int period,
   ) => Card(
     child: Padding(
       padding: const EdgeInsets.all(16),
@@ -528,28 +536,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               }
             },
           ),
-          if (_reportSection == 'modes') ...[
-            const SizedBox(height: 14),
-            AveragePeriodSelector(
-              key: const ValueKey('modes-period-selector'),
-              days: period,
-              onChanged: _choosePeriod,
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _chooseDate,
+            icon: const Icon(Icons.calendar_month_outlined),
+            label: Text(DateFormat('EEEE, d MMMM yyyy', 'pt_BR').format(_date)),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(50),
+              alignment: Alignment.centerLeft,
             ),
-          ],
-          if (_reportSection != 'modes') ...[
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _chooseDate,
-              icon: const Icon(Icons.calendar_month_outlined),
-              label: Text(
-                DateFormat('EEEE, d MMMM yyyy', 'pt_BR').format(_date),
-              ),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(50),
-                alignment: Alignment.centerLeft,
-              ),
-            ),
-          ],
+          ),
           if (_reportSection == 'battery') ...[
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
