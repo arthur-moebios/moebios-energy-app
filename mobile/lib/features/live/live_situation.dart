@@ -195,8 +195,17 @@ class LiveSituation {
       }
       tone = LiveTone.onBattery;
     } else {
+      final sunning = solar != null && solar > 5;
+      // The grid tile's own states: "Em uso" (importing) and "Disponível"
+      // (there, but not used now).
+      final gridInUse = flow['grid_direction'] == 'importing';
+      final gridIdle = gridPresent == true && !gridInUse && !exporting;
       lead = exporting
           ? 'O sistema está enviando energia para a rede.'
+          : sunning && gridInUse
+          ? 'A casa está na rede, com ajuda do sol.'
+          : sunning && gridIdle
+          ? 'O sol está alimentando a casa.'
           : 'A casa está na rede.';
       if (!batteryConnected) {
         rest.add('A bateria não está conectada.');

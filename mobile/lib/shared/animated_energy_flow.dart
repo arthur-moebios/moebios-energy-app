@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 import 'formatters.dart';
 
+/// The biggest letters the drawing takes from the system's text size.
+const double _maxTextScale = 1.3;
+
 class AnimatedEnergyFlow extends StatefulWidget {
   const AnimatedEnergyFlow({required this.inverter, this.live, super.key});
 
@@ -74,7 +77,15 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    // Inside the drawing the system's big letters stop at 1.3x: the four
+    // corners and the inverter have a fixed room, and the same numbers are in
+    // the cards below at full size.
+    maxScaleFactor: _maxTextScale,
+    child: Builder(builder: _flow),
+  );
+
+  Widget _flow(BuildContext context) {
     final inverter = widget.inverter;
     final flow = asJsonMap(inverter['flow']);
     final online = inverter['online'] == true;
@@ -208,6 +219,7 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
                           : formatPower(pvPower),
                       icon: Icons.wb_sunny_outlined,
                       color: AppTheme.orange,
+                      valueLines: 1,
                     ),
                   ),
                   Positioned(
@@ -248,6 +260,7 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
                           : formatPower(outputPower),
                       icon: Icons.home_outlined,
                       color: AppTheme.green,
+                      valueLines: 1,
                     ),
                   ),
                   Positioned(
@@ -318,12 +331,11 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
                                           ),
                                     ),
                             ),
-                            Text(
+                            _FitText(
                               model.isEmpty ? 'INVERSOR' : model,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(fontWeight: FontWeight.w800),
+                              maxLines: 2,
                             ),
                           ],
                         ),
@@ -383,6 +395,78 @@ List<_FlowLeg> _flowLegs(Map<String, dynamic> inverter) {
   ];
 }
 
+/// A caption of the drawing, whole: on as many lines as it is given when it
+/// has to, and smaller (never below half) when even that is not enough, a long
+/// word or a big system font. A word is never broken in the middle and it
+/// ends in "…" only when it is hopeless.
+class _FitText extends StatelessWidget {
+  const _FitText(this.text, {required this.style, this.maxLines = 1});
+
+  final String text;
+  final TextStyle? style;
+  final int maxLines;
+
+  /// The sizes tried, from the normal one down.
+  static const _steps = [1.0, 0.92, 0.84, 0.76, 0.68, 0.6, 0.52];
+
+  @override
+  Widget build(BuildContext context) {
+    final base = (style ?? const TextStyle(fontSize: 11));
+    final scaler = MediaQuery.textScalerOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final size = base.fontSize ?? 11;
+
+        bool fits(double factor) {
+          final sized = base.copyWith(fontSize: size * factor);
+          final wrapped = TextPainter(
+            text: TextSpan(text: text, style: sized),
+            maxLines: maxLines,
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.center,
+            textScaler: scaler,
+          )..layout(maxWidth: width);
+          final tooLong = wrapped.didExceedMaxLines;
+          wrapped.dispose();
+          if (tooLong) {
+            return false;
+          }
+          // A word wider than the line would be broken in the middle.
+          for (final word in text.split(RegExp(r'\s+'))) {
+            final single = TextPainter(
+              text: TextSpan(text: word, style: sized),
+              textDirection: TextDirection.ltr,
+              textScaler: scaler,
+            )..layout();
+            final wide = single.width > width;
+            single.dispose();
+            if (wide) {
+              return false;
+            }
+          }
+          return true;
+        }
+
+        var factor = _steps.last;
+        for (final step in _steps) {
+          if (fits(step)) {
+            factor = step;
+            break;
+          }
+        }
+        return Text(
+          text,
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: base.copyWith(fontSize: size * factor),
+        );
+      },
+    );
+  }
+}
+
 class _FlowEndpoint extends StatelessWidget {
   const _FlowEndpoint({
     required this.title,
@@ -390,6 +474,7 @@ class _FlowEndpoint extends StatelessWidget {
     required this.icon,
     required this.color,
     this.note,
+    this.valueLines = 2,
   });
 
   final String title;
@@ -397,52 +482,50 @@ class _FlowEndpoint extends StatelessWidget {
   final IconData icon;
   final Color color;
 
+  /// How many lines the value may take: a number stays on one (the bottom
+  /// corners have room for one), a sentence of the grid or the battery on two.
+  final int valueLines;
+
   /// A smaller second line, when the value needs a caveat.
   final String? note;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(
-        title,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          letterSpacing: 0.8,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w800,
+  Widget build(BuildContext context) {
+    final label = Theme.of(context).textTheme.labelSmall;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _FitText(
+          title,
+          style: label?.copyWith(
+            letterSpacing: 0.8,
+            color: muted,
+            fontWeight: FontWeight.w800,
+          ),
         ),
-      ),
-      const SizedBox(height: 4),
-      Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.15),
-          shape: BoxShape.circle,
-          border: Border.all(color: color.withValues(alpha: 0.3)),
+        const SizedBox(height: 4),
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.15),
+            shape: BoxShape.circle,
+            border: Border.all(color: color.withValues(alpha: 0.3)),
+          ),
+          child: Icon(icon, size: 19, color: color),
         ),
-        child: Icon(icon, size: 19, color: color),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        value,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.labelSmall
-            ?.copyWith(fontWeight: FontWeight.w700),
-      ),
-      if (note != null)
-        Text(
-          note!,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.labelSmall
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        const SizedBox(height: 4),
+        _FitText(
+          value,
+          maxLines: valueLines,
+          style: label?.copyWith(fontWeight: FontWeight.w700),
         ),
-    ],
-  );
+        if (note != null)
+          _FitText(note!, maxLines: 2, style: label?.copyWith(color: muted)),
+      ],
+    );
+  }
 }
 
 class _FlowLeg {

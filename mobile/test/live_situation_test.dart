@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moebios_mobile/core/theme/app_theme.dart';
 import 'package:moebios_mobile/features/live/live_situation.dart';
+import 'package:moebios_mobile/shared/energy_summary.dart';
 
 import 'support.dart';
 
@@ -239,4 +240,184 @@ void main() {
       },
     );
   }
+
+  group('the opening sentence with the sun', () {
+    /// Inverter A of the grid fixture (grid in use, battery charging, night)
+    /// with what the test changes: the grid direction and the panels.
+    Map<String, dynamic> make({
+      String gridDirection = 'importing',
+      double pv = 0,
+      bool? gridAvailable,
+    }) {
+      final inverter = _inverter('live_dashboard_grid.json', 0);
+      (inverter['flow'] as Map<String, dynamic>)
+        ..['grid_direction'] = gridDirection
+        ..['pv_generating'] = pv > 5;
+      if (gridAvailable != null) {
+        (inverter['flow'] as Map<String, dynamic>)['grid_available'] =
+            gridAvailable;
+      }
+      inverter['pv_power'] = pv;
+      return inverter;
+    }
+
+    LiveSituation say(Map<String, dynamic> inverter) =>
+        LiveSituation.fromInverter(
+          inverter,
+          serverTime: _serverTime('live_dashboard_grid.json'),
+        );
+
+    test(
+      'grid there but not used, sun generating: the sun feeds the house',
+      () {
+        final inverter = make(gridDirection: 'idle', pv: 2400);
+        final situation = say(inverter);
+        expect(situation.lead, 'O sol está alimentando a casa.');
+        expect(situation.tone, LiveTone.onGrid);
+        expect(situation.status, LiveStatus.live);
+        // The rest of the sentence is what it was.
+        expect(
+          situation.rest,
+          'A bateria está carregando (77%). As placas estão gerando 2.400 W. '
+          'Consumo de 2.128 W agora.',
+        );
+        expect(situation.sub, startsWith('Se a rede cair, a bateria dura'));
+        _plain(situation);
+
+        // It is the state of the "Rede elétrica" tile: available, not used.
+        final tile = EnergySummary.fromInverter(inverter).gridTile!;
+        expect(tile.value, 'Disponível');
+        expect(tile.hint, 'Não está sendo usada agora');
+      },
+    );
+
+    test(
+      'grid in use and sun generating: the grid, with help from the sun',
+      () {
+        final inverter = make(pv: 1480);
+        final situation = say(inverter);
+        expect(situation.lead, 'A casa está na rede, com ajuda do sol.');
+        expect(situation.tone, LiveTone.onGrid);
+        expect(
+          situation.rest,
+          'A bateria está carregando (77%). As placas estão gerando 1.480 W. '
+          'Consumo de 2.128 W agora.',
+        );
+        expect(EnergySummary.fromInverter(inverter).gridTile!.value, 'Em uso');
+        _plain(situation);
+      },
+    );
+
+    test('the limit is the one of "As placas estão gerando": over 5 W', () {
+      for (final direction in ['importing', 'idle']) {
+        for (final pv in [0.0, 3.0, 5.0]) {
+          final situation = say(make(gridDirection: direction, pv: pv));
+          expect(
+            situation.lead,
+            'A casa está na rede.',
+            reason: '$direction, $pv W',
+          );
+          expect(situation.rest, isNot(contains('placas')));
+        }
+        final situation = say(make(gridDirection: direction, pv: 6));
+        expect(situation.rest, contains('As placas estão gerando 6 W.'));
+        expect(
+          situation.lead,
+          isNot('A casa está na rede.'),
+          reason: direction,
+        );
+      }
+    });
+
+    test('night on the grid, as it always was', () {
+      final used = say(make());
+      expect(used.lead, 'A casa está na rede.');
+      expect(
+        used.rest,
+        'A bateria está carregando (77%). Consumo de 2.128 W agora.',
+      );
+      // Grid there, not used, but no sun: the old sentence still.
+      expect(say(make(gridDirection: 'idle')).lead, 'A casa está na rede.');
+    });
+
+    test('exporting to the grid keeps its sentence, sun or not', () {
+      for (final pv in [0.0, 3200.0]) {
+        expect(
+          say(make(gridDirection: 'exporting', pv: pv)).lead,
+          'O sistema está enviando energia para a rede.',
+          reason: '$pv W',
+        );
+      }
+    });
+
+    test('on the battery the sentences do not change', () {
+      final inverter = make(gridDirection: 'idle', pv: 2400)
+        ..['working_mode'] = 'BATTERY';
+      (inverter['flow'] as Map<String, dynamic>)['battery_direction'] =
+          'discharging';
+      expect(
+        say(inverter).lead,
+        'A casa está usando a bateria (77%), mesmo com a rede disponível.',
+      );
+      expect(say(inverter).tone, LiveTone.onBattery);
+
+      // And with the grid gone.
+      final out = _inverter('hybrid_dashboard.json', 0)..['pv_power'] = 900;
+      final situation = LiveSituation.fromInverter(
+        out,
+        serverTime: _serverTime('hybrid_dashboard.json'),
+        noGridSince: 1795713757,
+      );
+      expect(
+        situation.lead,
+        'Sem rede desde 14:22: a casa está na bateria (32%) e no sol.',
+      );
+      expect(situation.tone, LiveTone.noGrid);
+    });
+
+    test('anything else is as it was: no grid reading, grid not there', () {
+      // The grid is not reported there and nobody uses it: old sentence.
+      final gone = make(gridDirection: 'idle', pv: 2400, gridAvailable: false);
+      expect(say(gone).lead, 'A casa está na rede.');
+      final unknown = make(gridDirection: 'idle', pv: 2400)
+        ..['grid_voltage'] = null;
+      (unknown['flow'] as Map<String, dynamic>).remove('grid_available');
+      expect(say(unknown).lead, 'A casa está na rede.');
+    });
+
+    test('stale or silent readings say what they said', () {
+      final inverter = make(gridDirection: 'idle', pv: 2400);
+      final reading = (inverter['timestamp'] as num).toDouble();
+      expect(
+        LiveSituation.fromInverter(inverter, serverTime: reading + 150).lead,
+        'Sem atualização há 2 min.',
+      );
+      expect(
+        LiveSituation.fromInverter(inverter, serverTime: reading + 3900).lead,
+        'Sem comunicação com este inversor.',
+      );
+    });
+
+    testWidgets('the card says it next to the grid tile', (tester) async {
+      useNarrowPhone(tester);
+      addTearDown(tester.view.reset);
+      final inverter = make(gridDirection: 'idle', pv: 2400);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(body: LiveSituationBlock(situation: say(inverter))),
+        ),
+      );
+      expect(find.text('AO VIVO'), findsOneWidget);
+      expect(
+        find.textContaining('O sol está alimentando a casa.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('A casa está na rede.'), findsNothing);
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('live-situation'))).label,
+        startsWith('Ao vivo. O sol está alimentando a casa.'),
+      );
+    });
+  });
 }
