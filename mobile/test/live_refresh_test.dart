@@ -120,6 +120,109 @@ void main() {
       refresher.dispose();
     });
 
+    testWidgets('a quiet answer waits a minute, the next ordinary one is '
+        'back to 5 s', (tester) async {
+      var calls = 0;
+      final results = [
+        PollResult.quiet,
+        PollResult.quiet,
+        PollResult.ok,
+        PollResult.ok,
+      ];
+      final refresher = LiveRefresher(poll: () async => results[calls++])
+        ..start();
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(calls, 1);
+      expect(refresher.wait, const Duration(seconds: 60));
+      await tester.pump(const Duration(seconds: 59));
+      expect(calls, 1);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(calls, 2);
+      expect(refresher.wait, const Duration(seconds: 60));
+      await tester.pump(const Duration(seconds: 60));
+      await tester.pump();
+      expect(calls, 3);
+      expect(refresher.wait, const Duration(seconds: 5));
+      refresher.dispose();
+    });
+
+    testWidgets('a failure after a quiet answer stays at the minute', (
+      tester,
+    ) async {
+      var calls = 0;
+      final results = [PollResult.quiet, PollResult.failed, PollResult.ok];
+      final refresher = LiveRefresher(poll: () async => results[calls++])
+        ..start();
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 60));
+      await tester.pump();
+      expect(calls, 2);
+      expect(
+        refresher.wait,
+        const Duration(seconds: 60),
+        reason: 'the ceiling',
+      );
+      refresher.dispose();
+    });
+
+    testWidgets('reset: the rhythm is forgotten, a round comes at once and '
+        'the answer on its way is thrown away', (tester) async {
+      var calls = 0;
+      final gates = <Completer<PollResult>>[];
+      final refresher = LiveRefresher(
+        poll: () {
+          calls++;
+          final gate = Completer<PollResult>();
+          gates.add(gate);
+          return gate.future;
+        },
+      )..start();
+
+      await tester.pump(const Duration(seconds: 5));
+      expect(calls, 1);
+
+      refresher.reset();
+      await tester.pump(Duration.zero);
+      expect(calls, 2, reason: 'at once, even with the first still on its way');
+
+      // The old answer says "quiet": it is not about this round.
+      gates[0].complete(PollResult.quiet);
+      await tester.pump();
+      expect(refresher.wait, const Duration(seconds: 5));
+      expect(refresher.inFlight, isTrue, reason: 'the new round is still out');
+
+      gates[1].complete(PollResult.ok);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
+      expect(calls, 3);
+      refresher.dispose();
+    });
+
+    testWidgets('reset while stopped keeps it stopped, and 5 s waiting', (
+      tester,
+    ) async {
+      var calls = 0;
+      final refresher = LiveRefresher(
+        poll: () async {
+          calls++;
+          return PollResult.quiet;
+        },
+      )..start();
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(refresher.wait, const Duration(seconds: 60));
+      refresher.stop();
+      refresher.reset();
+      await tester.pump(const Duration(minutes: 2));
+      expect(calls, 1, reason: 'nothing is asked while it is stopped');
+      expect(refresher.wait, const Duration(seconds: 5));
+      refresher.dispose();
+    });
+
     testWidgets('an exception is a failure, not the end of the rounds', (
       tester,
     ) async {

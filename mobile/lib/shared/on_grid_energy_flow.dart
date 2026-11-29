@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
+import 'fit_text.dart';
 import 'formatters.dart';
 
 /// PV (DC input) → inverter → AC output for an on-grid inverter.
@@ -96,7 +97,15 @@ class _OnGridEnergyFlowState extends State<OnGridEnergyFlow>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    // The captions have a third of the card each: the system's big letters
+    // stop at 1.3x here, and the numbers are in the cards around it at full
+    // size.
+    maxScaleFactor: drawingMaxTextScale,
+    child: Builder(builder: _flow),
+  );
+
+  Widget _flow(BuildContext context) {
     final theme = Theme.of(context);
     final pvFlow = OnGridEnergyFlow.legFlows(
       widget.pvPowerW,
@@ -108,10 +117,10 @@ class _OnGridEnergyFlowState extends State<OnGridEnergyFlow>
     );
     final pvLabel = widget.pvPowerW == null
         ? 'Sem leitura'
-        : '${formatPower(widget.pvPowerW)} CC';
+        : formatPower(widget.pvPowerW);
     final acLabel = widget.acPowerW == null
         ? 'Sem leitura'
-        : '${formatPower(widget.acPowerW)} CA';
+        : formatPower(widget.acPowerW);
     final muted = theme.colorScheme.onSurfaceVariant;
     final labelStyle = theme.textTheme.labelSmall?.copyWith(
       color: muted,
@@ -125,8 +134,8 @@ class _OnGridEnergyFlowState extends State<OnGridEnergyFlow>
     return Semantics(
       container: true,
       label:
-          'Fluxo de energia: $pvLabel de entrada das placas e $acLabel de saída '
-          'do inversor. ${widget.readingIsRecent ? '' : 'Animação pausada: sem leitura recente.'}',
+          'Fluxo de energia: as placas geram $pvLabel e o inversor entrega '
+          '$acLabel para a casa e a rede. ${widget.readingIsRecent ? '' : 'Animação pausada: sem leitura recente.'}',
       child: ExcludeSemantics(
         child: Container(
           key: const ValueKey('on-grid-flow'),
@@ -200,24 +209,22 @@ class _OnGridEnergyFlowState extends State<OnGridEnergyFlow>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
+                    child: _caption('Placas', pvLabel, labelStyle, valueStyle),
+                  ),
+                  Expanded(
                     child: _caption(
-                      'PLACAS · ENTRADA CC',
-                      pvLabel,
+                      'Inversor',
+                      // A hyphen that does not break the line: "MIN 8000TL-X(E)"
+                      // never ends a line on "8000TL-".
+                      (widget.modelLabel ?? '').replaceAll('-', '\u2011'),
                       labelStyle,
                       valueStyle,
+                      lines: 2,
                     ),
                   ),
                   Expanded(
                     child: _caption(
-                      'INVERSOR',
-                      widget.modelLabel ?? 'Conversão CC → CA',
-                      labelStyle,
-                      valueStyle,
-                    ),
-                  ),
-                  Expanded(
-                    child: _caption(
-                      'SAÍDA CA',
+                      'Casa e rede',
                       acLabel,
                       labelStyle,
                       valueStyle,
@@ -248,18 +255,13 @@ class _OnGridEnergyFlowState extends State<OnGridEnergyFlow>
     String label,
     String value,
     TextStyle? labelStyle,
-    TextStyle? valueStyle,
-  ) => Column(
+    TextStyle? valueStyle, {
+    int lines = 1,
+  }) => Column(
     children: [
-      Text(label, textAlign: TextAlign.center, style: labelStyle),
+      FitText(label, style: labelStyle),
       const SizedBox(height: 2),
-      Text(
-        value,
-        textAlign: TextAlign.center,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: valueStyle,
-      ),
+      if (value.isNotEmpty) FitText(value, style: valueStyle, maxLines: lines),
     ],
   );
 }

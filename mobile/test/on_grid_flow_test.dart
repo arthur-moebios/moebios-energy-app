@@ -50,12 +50,12 @@ void main() {
     await tester.pumpWidget(_flow());
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('PLACAS · ENTRADA CC'), findsOneWidget);
-    expect(find.text('481 W CC'), findsOneWidget);
-    expect(find.text('INVERSOR'), findsOneWidget);
-    expect(find.text('MIN 8000TL-X(E)'), findsOneWidget);
-    expect(find.text('SAÍDA CA'), findsOneWidget);
-    expect(find.text('143 W CA'), findsOneWidget);
+    expect(find.text('Placas'), findsOneWidget);
+    expect(find.text('481 W'), findsOneWidget);
+    expect(find.text('Inversor'), findsOneWidget);
+    expect(find.text('MIN 8000TL\u2011X(E)'), findsOneWidget);
+    expect(find.text('Casa e rede'), findsOneWidget);
+    expect(find.text('143 W'), findsOneWidget);
     expect(find.textContaining('BATERIA'), findsNothing);
     expect(find.textContaining('CASA'), findsNothing);
     expect(find.textContaining('REDE'), findsNothing);
@@ -90,7 +90,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.binding.hasScheduledFrame, isFalse);
-    expect(find.text('0 W CC'), findsOneWidget);
+    expect(find.text('0 W'), findsNWidgets(2));
   });
 
   group('with the device asking for fewer animations', () {
@@ -133,7 +133,7 @@ void main() {
       expect(tester.binding.hasScheduledFrame, isTrue);
       expect(first.running, isTrue);
       expect(second.progress, isNot(first.progress), reason: 'they moved');
-      expect(find.text('481 W CC'), findsOneWidget);
+      expect(find.text('481 W'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });

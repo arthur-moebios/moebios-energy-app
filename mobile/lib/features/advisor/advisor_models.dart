@@ -1,4 +1,5 @@
 import '../../shared/formatters.dart';
+import '../generation/generation_freshness.dart';
 
 /// How worried the top line of the advisories is.
 enum AdvisoryLevel { ok, attention, urgent }
@@ -32,11 +33,15 @@ class AdvisorySummary {
     required this.title,
     required this.text,
     this.inverterId,
+    this.code,
   });
 
   final AdvisoryLevel level;
   final String title;
   final String text;
+
+  /// The card the sentence comes from, when the server says (`generation_stale`).
+  final String? code;
 
   /// The inverter that decides the level; null when everything is fine.
   final int? inverterId;
@@ -47,6 +52,7 @@ class AdvisorySummary {
         title: _text(json['title']),
         text: _text(json['text']),
         inverterId: parseNumber(json['inverter_id'])?.toInt(),
+        code: _textOrNull(json['code']),
       );
 }
 
@@ -274,12 +280,47 @@ class InverterAdvisory {
   }
 }
 
+/// The notices of ONE inverter that only generates (a grid-tied inverter
+/// without battery): how fresh its reading is and the alert card, if any.
+class GenerationAdvisory {
+  const GenerationAdvisory({
+    required this.deviceId,
+    required this.name,
+    required this.cards,
+    this.model,
+    this.freshness,
+  });
+
+  final int deviceId;
+  final String name;
+  final String? model;
+  final GenerationFreshness? freshness;
+  final List<AdvisoryCard> cards;
+
+  /// The same cards as an inverter's, to be listed with the others.
+  InverterAdvisory get asInverter =>
+      InverterAdvisory(inverterId: -deviceId, name: name, cards: cards);
+
+  factory GenerationAdvisory.fromJson(Map<String, dynamic> json) =>
+      GenerationAdvisory(
+        deviceId: parseNumber(json['device_id'])?.toInt() ?? 0,
+        name: _text(json['name']),
+        model: _textOrNull(json['model']),
+        freshness: GenerationFreshness.tryParse(json['freshness']),
+        cards: [
+          for (final item in asJsonMaps(json['cards']))
+            AdvisoryCard.fromJson(item),
+        ],
+      );
+}
+
 /// Answer of `GET /plants/{id}/advisories`.
 class Advisories {
   const Advisories({
     required this.status,
     required this.summary,
     required this.inverters,
+    this.generation = const [],
     this.message,
     this.forecastStale = false,
     this.forecastMessage,
@@ -293,8 +334,13 @@ class Advisories {
   final String? forecastMessage;
   final List<InverterAdvisory> inverters;
 
+  /// The inverters that only generate (`generation[]`): a plant with no
+  /// inverter with battery answers with these.
+  final List<GenerationAdvisory> generation;
+
   /// The server could answer and there is something to show.
-  bool get hasContent => status == 'ok' && inverters.isNotEmpty;
+  bool get hasContent =>
+      status == 'ok' && (inverters.isNotEmpty || generation.isNotEmpty);
 
   InverterAdvisory? forInverter(Object? id) {
     final wanted = parseNumber(id)?.toInt();
@@ -317,6 +363,10 @@ class Advisories {
       inverters: [
         for (final item in asJsonMaps(json['inverters']))
           InverterAdvisory.fromJson(item),
+      ],
+      generation: [
+        for (final item in asJsonMaps(json['generation']))
+          GenerationAdvisory.fromJson(item),
       ],
     );
   }

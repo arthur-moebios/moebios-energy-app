@@ -75,10 +75,17 @@ class LiveFeed extends Notifier<LiveBundle> {
     if (!ref.mounted || _busy) {
       return;
     }
-    // A plant with no inverter (an on-grid Growatt, say) has no last hour and
-    // no advisories: do not ask.
+    // A plant with no inverter and nothing that generates has no last hour and
+    // no advisories: do not ask. One that only generates (a grid-tied inverter
+    // without battery) has no last hour either, but its advisories carry the
+    // alert "sem leitura": ask only for those.
     final dashboard = ref.read(dashboardProvider(plantId)).value;
-    if (dashboard != null && asJsonMaps(dashboard['inverters']).isEmpty) {
+    final withInverters =
+        dashboard == null || asJsonMaps(dashboard['inverters']).isNotEmpty;
+    final generates =
+        dashboard != null &&
+        asJsonMaps(dashboard['generation_devices']).isNotEmpty;
+    if (!withInverters && !generates) {
       return;
     }
     final now = DateTime.now();
@@ -91,7 +98,10 @@ class LiveFeed extends Notifier<LiveBundle> {
     _lastStart = now;
     final api = ref.read(apiClientProvider);
     try {
-      await Future.wait([_loadRecent(api), _loadAdvisories(api)]);
+      await Future.wait([
+        if (withInverters) _loadRecent(api),
+        _loadAdvisories(api),
+      ]);
     } finally {
       _busy = false;
     }

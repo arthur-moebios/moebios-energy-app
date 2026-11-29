@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../shared/clock_builder.dart';
+import '../generation/generation_freshness.dart';
 
 /// The inverter reports every 5 seconds: the overview asks as often while it
 /// is on screen. (The web does the same.)
@@ -18,6 +19,10 @@ const liveRefreshSlowest = Duration(seconds: 60);
 enum PollResult {
   /// The answer arrived: back to the normal rhythm.
   ok,
+
+  /// The answer arrived and nothing is happening (a plant that only generates,
+  /// at night or without readings): the next round can wait [liveRefreshSlowest].
+  quiet,
 
   /// An error or a 429: wait twice as long, up to [liveRefreshSlowest].
   failed,
@@ -55,6 +60,10 @@ class LiveRefresher {
   bool _inFlight = false;
   bool _disposed = false;
   DateTime? _lastStart;
+
+  /// Counts the times the rhythm was forgotten ([reset]): the answer of a
+  /// round that started before is not about what is on screen now.
+  int _epoch = 0;
 
   /// How long until the next round, as things stand.
   Duration get wait => _wait;
@@ -94,6 +103,24 @@ class LiveRefresher {
     _timer = null;
   }
 
+  /// Forgets the rhythm and what is on its way: what is asked now is another
+  /// thing (the plant changed). The next round comes at once, the wait goes
+  /// back to [interval] and the answer still to come from the old round is
+  /// thrown away (it would set the wait of the old plant on the new one).
+  void reset() {
+    if (_disposed) {
+      return;
+    }
+    _epoch++;
+    _inFlight = false;
+    _wait = interval;
+    _timer?.cancel();
+    _timer = null;
+    if (_running) {
+      _schedule(Duration.zero);
+    }
+  }
+
   void dispose() {
     _disposed = true;
     stop();
@@ -111,11 +138,16 @@ class LiveRefresher {
     }
     _inFlight = true;
     _lastStart = _now();
+    final epoch = _epoch;
     PollResult result;
     try {
       result = await poll();
     } catch (_) {
       result = PollResult.failed;
+    }
+    if (epoch != _epoch) {
+      // Forgotten while it was on its way: not about this plant any more.
+      return;
     }
     _inFlight = false;
     if (_disposed) {
@@ -124,6 +156,8 @@ class LiveRefresher {
     switch (result) {
       case PollResult.ok:
         _wait = interval;
+      case PollResult.quiet:
+        _wait = slowest;
       case PollResult.failed:
         final doubled = _wait * 2;
         _wait = doubled > slowest ? slowest : doubled;
@@ -215,13 +249,24 @@ class _LiveRefreshScopeState extends ConsumerState<LiveRefreshScope>
     }
     try {
       ref.invalidate(overview);
-      await ref.read(overview.future);
-      return PollResult.ok;
+      final data = await ref.read(overview.future);
+      // A plant that only generates, with the inverter asleep or silent, does
+      // not change every 5 s: once a minute is enough.
+      return isGenerationQuiet(data) ? PollResult.quiet : PollResult.ok;
     } catch (_) {
       return PollResult.failed;
     }
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    // Another plant: it has its own rhythm. The five seconds are back and the
+    // first round comes at once (the minute of a quiet plant is not for it).
+    ref.listen<int?>(selectedPlantProvider, (previous, next) {
+      if (previous != next) {
+        _refresher.reset();
+      }
+    });
+    return widget.child;
+  }
 }

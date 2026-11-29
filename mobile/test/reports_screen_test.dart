@@ -36,7 +36,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sem inversores para comparar'), findsNothing);
-    expect(find.text('Quanto o sol gerou.'), findsOneWidget);
+    expect(find.text('Geração solar.'), findsOneWidget);
+    // The day of sun comes first: number, sentence, curve.
+    expect(find.byKey(const ValueKey('generation-day-view')), findsOneWidget);
+    expect(find.text('Em 26/11 as placas geraram 18,6 kWh.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('generation-day-chart')), findsOneWidget);
+    // The technical report is there, closed, under "Para o instalador".
+    expect(
+      find.byKey(const ValueKey('generation-report-installer')),
+      findsOneWidget,
+    );
+    expect(find.text('Energia por dia medida no inversor'), findsNothing);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('generation-report-installer')),
+    );
+    await tester.tap(find.text('Para o instalador'));
+    await tester.pumpAndSettle();
     expect(find.text('Geração do equipamento ligado à rede'), findsOneWidget);
     expect(find.text('Energia por dia medida no inversor'), findsOneWidget);
     expect(find.byKey(const ValueKey('growatt-curve-paint')), findsWidgets);

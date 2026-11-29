@@ -1,4 +1,5 @@
 import '../../shared/formatters.dart';
+import '../generation/generation_freshness.dart';
 import 'system_format.dart';
 
 /// What the "Equipamentos" tab says about each inverter, worked out from the
@@ -396,49 +397,47 @@ GridDeviceFacts gridDeviceFacts(Map<String, dynamic> device, DateTime now) {
       ? energy['captured_at']
       : (energy['device_updated_at'] ?? energy['captured_at']);
   final at = updated == null ? null : parseTimestamp(updated);
-  final age = at == null
-      ? null
-      : (now.millisecondsSinceEpoch - at.millisecondsSinceEpoch) / 1000;
-  final live = age != null && age <= 120;
-  final monthlyAt =
-      energy['monthly_generation_source_at'] ??
-      (!isLocal
-          ? (energy['device_updated_at'] ?? energy['captured_at'])
-          : null);
-  final monthly = monthlyAt == null ? null : parseTimestamp(monthlyAt);
+  // The server decides live, night or stale (the same block the overview
+  // shows); the phone's own count is only the reserve, and it is the very one
+  // of the overview (150 s for a local sample, 15 min for one of the portal):
+  // the state, the label of the numbers and the sentence agree.
+  final server = GenerationFreshness.tryParse(device['freshness']);
+  final freshness = server ?? GenerationFreshness.fallback(device, now: now);
+  final live = freshness.isLive;
   final maker = device['manufacturer']?.toString().trim() ?? '';
   final model = device['model']?.toString().trim() ?? '';
   final name = device['name']?.toString().trim() ?? '';
+  final label = server?.lastReadingLabel;
+  final status = server != null
+      ? switch (server.state) {
+          GenerationState.live => 'Atualizado agora',
+          GenerationState.night =>
+            label == null ? 'Noite' : 'Noite · última leitura $label',
+          GenerationState.stale =>
+            label == null ? 'Sem leituras' : 'Sem leitura desde $label',
+        }
+      : at == null
+      ? 'Sem data da última leitura'
+      : live
+      ? 'Atualizado agora'
+      : 'Sem leitura desde ${sinceText(at, now)}';
+  // What the numbers are: today, or "na última leitura (26/11)".
+  final scope = freshness.valuesLabel;
   return GridDeviceFacts(
     name: name.isEmpty ? 'Inversor' : name,
     subtitle: [maker, model].where((text) => text.isNotEmpty).join(' · '),
     photo: inverterPhoto(model, maker),
     live: live,
-    status: at == null
-        ? 'Sem data da última leitura'
-        : live
-        ? 'Atualizado agora'
-        : 'Sem leitura desde ${sinceText(at, now)}',
+    status: status,
     model: model.isEmpty ? 'Inversor' : model,
     stats: [
       StatFact(
-        'Hoje',
+        live || scope == null ? 'Hoje' : 'Gerado $scope',
         formatValue(
           energy['daily_generation_kwh'],
           decimals: 1,
           suffix: ' kWh',
         ),
-      ),
-      StatFact(
-        'No mês',
-        formatValue(
-          energy['monthly_generation_kwh'],
-          decimals: 1,
-          suffix: ' kWh',
-        ),
-        monthly == null
-            ? null
-            : 'dado do portal ShineServer, ${sinceText(monthly, now)}',
       ),
       StatFact(
         'Total gerado',
@@ -447,12 +446,11 @@ GridDeviceFacts gridDeviceFacts(Map<String, dynamic> device, DateTime now) {
           decimals: 1,
           suffix: ' kWh',
         ),
+        live || scope == null ? null : scope,
       ),
     ],
     note: isLocal && at != null
-        ? 'Leitura feita direto no equipamento ${sinceText(at, now)}. '
-              'O estado do portal ${maker.isEmpty ? 'do fabricante' : maker} '
-              'não é consultado.'
+        ? 'Leitura feita direto no equipamento ${server?.lastReadingLabel ?? sinceText(at, now)}.'
         : null,
   );
 }

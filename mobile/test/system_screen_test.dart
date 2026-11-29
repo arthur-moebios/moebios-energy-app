@@ -510,29 +510,86 @@ void main() {
       await disposeScreen(tester);
     });
 
-    testWidgets('says what it generated, where each number comes from', (
+    testWidgets('says what it generated and of when, no portal jargon', (
       tester,
     ) async {
       await _show(tester, _gridOnly());
-      expect(find.text('Hoje'), findsOneWidget);
+      // An old reading: the number is not "Hoje", it says of when it is.
+      expect(find.text('Hoje'), findsNothing);
+      expect(find.textContaining('Gerado na última leitura ('), findsOneWidget);
       expect(find.text('18,6 kWh'), findsOneWidget);
-      expect(find.text('No mês'), findsOneWidget);
-      expect(find.text('342,4 kWh'), findsOneWidget);
       expect(find.text('Total gerado'), findsOneWidget);
       expect(find.text('38.711,4 kWh'), findsOneWidget);
-      expect(
-        find.textContaining('dado do portal ShineServer, 14/11 às'),
-        findsOneWidget,
-      );
+      // "No mês" came from the portal of the maker: not in the owner's view.
+      expect(find.text('No mês'), findsNothing);
+      expect(find.text('342,4 kWh'), findsNothing);
+      expect(find.textContaining('ShineServer'), findsNothing);
+      expect(find.textContaining('portal'), findsNothing);
       expect(
         find.textContaining('Leitura feita direto no equipamento ontem às'),
         findsOneWidget,
       );
-      expect(
-        find.textContaining('O estado do portal Growatt não é consultado.'),
-        findsOneWidget,
-      );
       await disposeScreen(tester);
+    });
+
+    group('with the freshness of the server', () {
+      Map<String, dynamic> withFreshness(String state) {
+        final device =
+            (fixture('growatt_dashboard_$state.json')['generation_devices']
+                        as List)
+                    .first
+                as Map<String, dynamic>;
+        return systemDashboard(const [], generation: [device]);
+      }
+
+      testWidgets('stale: "Sem leitura desde 26/11 às 17:46", the number says '
+          'of when', (tester) async {
+        await _show(tester, withFreshness('stale'));
+        expect(find.text('Sem leitura desde 26/11 às 17:46'), findsOneWidget);
+        expect(find.text('Hoje'), findsNothing);
+        expect(find.text('Gerado na última leitura (26/11)'), findsOneWidget);
+        expect(find.text('18,6 kWh'), findsOneWidget);
+        expect(find.textContaining('ShineServer'), findsNothing);
+        await disposeScreen(tester);
+      });
+
+      testWidgets('night: not a fault, "Noite · última leitura …"', (
+        tester,
+      ) async {
+        await _show(tester, withFreshness('night'));
+        expect(
+          find.text('Noite · última leitura 26/11 às 17:46'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Sem leitura desde'), findsNothing);
+        await disposeScreen(tester);
+      });
+
+      testWidgets('live: "Atualizado agora" and "Hoje", as the overview '
+          'says', (tester) async {
+        await _show(tester, withFreshness('live'));
+        expect(find.text('Atualizado agora'), findsOneWidget);
+        expect(find.text('Hoje'), findsOneWidget);
+        expect(find.text('18,6 kWh'), findsOneWidget);
+        await disposeScreen(tester);
+      });
+
+      testWidgets('the overview and this tab use the same source: the '
+          'server says live even with an old stamp, and this tab agrees', (
+        tester,
+      ) async {
+        // 5 minutes old by the phone's count (120 s before, 150 s on the
+        // overview), but the server says live.
+        final dashboard = withFreshness('live');
+        final device =
+            (dashboard['generation_devices'] as List).first
+                as Map<String, dynamic>;
+        (device['latest_energy'] as Map<String, dynamic>)['captured_at'] =
+            '2026-11-26T02:26:00+00:00';
+        await _show(tester, dashboard);
+        expect(find.text('Atualizado agora'), findsOneWidget);
+        await disposeScreen(tester);
+      });
     });
 
     testWidgets('the other tabs make sense too', (tester) async {
@@ -544,7 +601,8 @@ void main() {
       expect(find.textContaining('sem bateria'), findsOneWidget);
       await openTab(tester, 'Detalhes');
       expect(find.text('Inversor ligado à rede'), findsOneWidget);
-      expect(find.text('342,4 kWh'), findsOneWidget);
+      expect(find.text('18,6 kWh'), findsOneWidget);
+      expect(find.text('342,4 kWh'), findsNothing);
       expect(find.text('Configurações do inversor'), findsNothing);
       await disposeScreen(tester);
     });

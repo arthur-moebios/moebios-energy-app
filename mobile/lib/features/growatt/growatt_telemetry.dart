@@ -77,6 +77,7 @@ Future<void> showGrowattTelemetrySheet(
   BuildContext context, {
   required GrowattTelemetry telemetry,
   String? deviceName,
+  String? readingLabel,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
@@ -90,6 +91,7 @@ Future<void> showGrowattTelemetrySheet(
     builder: (context, controller) => GrowattTelemetryList(
       telemetry: telemetry,
       deviceName: deviceName,
+      readingLabel: readingLabel,
       controller: controller,
     ),
   ),
@@ -101,12 +103,17 @@ class GrowattTelemetryList extends StatefulWidget {
   const GrowattTelemetryList({
     required this.telemetry,
     this.deviceName,
+    this.readingLabel,
     this.controller,
     super.key,
   });
 
   final GrowattTelemetry telemetry;
   final String? deviceName;
+
+  /// When these values were read ("26/11 às 17:46"), said on the top: the
+  /// numbers below are from that moment, not from now.
+  final String? readingLabel;
   final ScrollController? controller;
 
   @override
@@ -138,6 +145,14 @@ class _GrowattTelemetryListState extends State<GrowattTelemetryList> {
                   Text(
                     widget.deviceName!,
                     style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                  ),
+                ],
+                if (widget.readingLabel != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    key: const ValueKey('telemetry-reading'),
+                    'Valores da leitura de ${widget.readingLabel}',
+                    style: theme.textTheme.titleSmall,
                   ),
                 ],
                 const SizedBox(height: 8),

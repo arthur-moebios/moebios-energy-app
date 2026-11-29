@@ -49,6 +49,23 @@ List<AdvisoryEntry> advisoryEntries(Advisories advisories) {
       }
     }
   }
+  // The inverters that only generate: their alert card is often the very
+  // sentence of the summary ("Sem leitura do inversor há 3 dias").
+  for (final device in advisories.generation) {
+    final inverter = device.asInverter;
+    for (final card in inverter.cards) {
+      if (card.code == 'all_ok' || card.text.isEmpty) {
+        continue;
+      }
+      final repeated =
+          summary.code != null &&
+          summary.code == card.code &&
+          summary.text.contains(card.text);
+      if (!repeated) {
+        entries.add(AdvisoryEntry(inverter, card));
+      }
+    }
+  }
   int rank(AdvisorySeverity severity) => switch (severity) {
     AdvisorySeverity.critical => 0,
     AdvisorySeverity.warning => 1,
@@ -77,10 +94,16 @@ class AdvisorSection extends StatefulWidget {
   const AdvisorSection({
     required this.advisories,
     this.summaryAbove = false,
+    this.showCalmSummary = true,
     super.key,
   });
 
   final Advisories? advisories;
+
+  /// Says "Tudo certo" and its sentence when everything is fine. A plant that
+  /// only generates has the sentence in its own card: there the block is
+  /// drawn only when there is a notice to give.
+  final bool showCalmSummary;
 
   /// The summary already sits on the top of the screen (see
   /// [AdvisorTopBanner]): the block does not say it again, nor does it list
@@ -115,10 +138,16 @@ class _AdvisorSectionState extends State<AdvisorSection> {
       // The banner on the top said it all.
       return const SizedBox(width: double.infinity);
     }
+    final quiet =
+        !widget.showCalmSummary && advisories.summary.level == AdvisoryLevel.ok;
+    if (quiet && entries.isEmpty) {
+      return const SizedBox(width: double.infinity);
+    }
     final visible = advisoryVisibleCount(entries, advisories.summary.level);
     final shown = _expanded ? entries : entries.take(visible).toList();
     final hidden = entries.length - shown.length;
-    final manyInverters = advisories.inverters.length > 1;
+    final manyInverters =
+        advisories.inverters.length + advisories.generation.length > 1;
 
     return Padding(
       key: const ValueKey('advisories'),
@@ -134,7 +163,7 @@ class _AdvisorSectionState extends State<AdvisorSection> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          if (!above) ...[
+          if (!above && !quiet) ...[
             const SizedBox(height: 10),
             _SummaryBanner(summary: advisories.summary),
           ],
@@ -565,4 +594,26 @@ class _GoalRow extends StatelessWidget {
       ],
     );
   }
+}
+
+/// One notice card on its own (the Alertas tab lists the alert card of a
+/// plant that only generates above its events).
+class AdvisoryCardView extends StatelessWidget {
+  const AdvisoryCardView({
+    required this.card,
+    this.inverterName = '',
+    super.key,
+  });
+
+  final AdvisoryCard card;
+  final String inverterName;
+
+  @override
+  Widget build(BuildContext context) => _AdvisoryTile(
+    entry: AdvisoryEntry(
+      InverterAdvisory(inverterId: 0, name: inverterName, cards: [card]),
+      card,
+    ),
+    showInverter: false,
+  );
 }

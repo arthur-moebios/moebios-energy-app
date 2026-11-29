@@ -24,9 +24,17 @@ const int growattVisibleDays = 14;
 /// and AC output, 15-minute curves of grid and temperatures, and the model's
 /// technical sheet.
 class GrowattReportSection extends StatelessWidget {
-  const GrowattReportSection({required this.devices, super.key});
+  const GrowattReportSection({
+    required this.devices,
+    this.scopes = const {},
+    super.key,
+  });
 
   final List<GrowattDeviceReport> devices;
+
+  /// What the numbers of each device are, by device id: "agora" or "na última
+  /// leitura (26/11)". Without it the labels say "hoje" and "agora".
+  final Map<int, String> scopes;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +60,10 @@ class GrowattReportSection extends StatelessWidget {
         for (final device in devices)
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
-            child: GrowattDeviceReportCard(device: device),
+            child: GrowattDeviceReportCard(
+              device: device,
+              scope: device.id == null ? null : scopes[device.id],
+            ),
           ),
       ],
     );
@@ -60,10 +71,19 @@ class GrowattReportSection extends StatelessWidget {
 }
 
 class GrowattDeviceReportCard extends StatefulWidget {
-  const GrowattDeviceReportCard({required this.device, this.now, super.key});
+  const GrowattDeviceReportCard({
+    required this.device,
+    this.now,
+    this.scope,
+    super.key,
+  });
 
   final GrowattDeviceReport device;
   final DateTime? now;
+
+  /// "agora" or "na última leitura (26/11)": said by the labels of the
+  /// numbers, which are never "hoje" or "agora" when they are old.
+  final String? scope;
 
   @override
   State<GrowattDeviceReportCard> createState() =>
@@ -87,6 +107,8 @@ class _GrowattDeviceReportCardState extends State<GrowattDeviceReportCard> {
     final monthlySource = parseTimestamp(
       energy['monthly_generation_source_at'],
     );
+    final current = widget.scope == null || widget.scope == 'agora';
+    final scope = widget.scope;
     final moment = formatOnGridMoment(reading.updatedAt);
     final portalMessage = reading.isLocal
         ? 'Leitura direta do inversor registrada em $moment. Ela não informa o '
@@ -133,7 +155,7 @@ class _GrowattDeviceReportCardState extends State<GrowattDeviceReportCard> {
                   runSpacing: gap,
                   children: [
                     tile(
-                      'Gerado hoje',
+                      current ? 'Gerado hoje' : 'Gerado $scope',
                       formatEnergy(energy['daily_generation_kwh']),
                       note: 'Último acumulado do dia',
                       tint: AppTheme.green,
@@ -152,13 +174,17 @@ class _GrowattDeviceReportCardState extends State<GrowattDeviceReportCard> {
                       note: 'Desde a instalação',
                     ),
                     tile(
-                      'Potência entregue agora',
+                      current
+                          ? 'Potência entregue agora'
+                          : 'Potência entregue ($scope)',
                       formatPower(energy['ac_power_w']),
                       note: 'Enviada para a rede',
                       tint: AppTheme.green,
                     ),
                     tile(
-                      'Potência das placas agora',
+                      current
+                          ? 'Potência das placas agora'
+                          : 'Potência das placas ($scope)',
                       formatPower(energy['pv_input_power_w']),
                       note: 'Energia que entra pelas placas',
                       tint: AppTheme.orange,

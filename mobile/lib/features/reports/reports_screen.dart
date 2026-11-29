@@ -9,14 +9,15 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/app_widgets.dart';
 import '../../shared/formatters.dart';
+import '../generation/generation_freshness.dart';
 import 'day/day_timeline_view.dart';
 import 'battery/battery_report.dart';
 import 'common/average_period.dart';
 import 'common/average_period_view.dart';
 import 'battery/battery_view.dart';
+import 'growatt/generation_day_view.dart';
 import 'growatt/growatt_report_models.dart';
 import 'growatt/growatt_report_section.dart';
-import 'history/history_cards.dart';
 import 'history/history_controls.dart';
 import 'history/history_models.dart';
 import 'history/history_report.dart';
@@ -165,7 +166,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         final inverters = asJsonMaps(dashboardData['inverters']);
         if (inverters.isEmpty &&
             asJsonMaps(dashboardData['generation_devices']).isNotEmpty) {
-          return _generationOnlyReports(context, plantId);
+          return _generationOnlyReports(context, plantId, dashboardData);
         }
         if (inverters.isEmpty) {
           return const Padding(
@@ -449,8 +450,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 
   /// Plants with only an on-grid inverter have no inverter to pick: the whole
-  /// screen is the generation history.
-  Widget _generationOnlyReports(BuildContext context, int plantId) {
+  /// screen is the day of sun of the inverter, with the technical numbers
+  /// closed under "Para o instalador".
+  Widget _generationOnlyReports(
+    BuildContext context,
+    int plantId,
+    Map<String, dynamic> dashboard,
+  ) {
     final report = ref.watch(generationReportProvider(plantId));
     return RefreshIndicator(
       onRefresh: () => ref.refresh(generationReportProvider(plantId).future),
@@ -469,12 +475,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ),
           const SizedBox(height: 7),
           Text(
-            'Quanto o sol gerou.',
+            'Geração solar.',
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: 6),
           Text(
-            'Cada número vem das leituras guardadas do seu inversor.',
+            'Veja quanto as placas geraram, por dia e hora a hora. Este '
+            'inversor só gera energia e entrega para a rede; não tem bateria.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -497,15 +504,31 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   icon: Icons.wb_sunny_outlined,
                 );
               }
+              // The state of each inverter comes from the overview: the same
+              // words and the same numbers as the home screen.
+              final freshness = <int, GenerationFreshness>{
+                for (final device in asJsonMaps(
+                  dashboard['generation_devices'],
+                ))
+                  if (int.tryParse('${device['id']}') != null)
+                    int.parse('${device['id']}'): GenerationFreshness.of(
+                      device,
+                    ),
+              };
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const HistoryStateCard(
-                    title: 'Esta planta não tem inversor com bateria',
-                    text: 'Por isso não há consumo da casa medido aqui. Logo abaixo está a geração do equipamento ligado à rede.',
+                  GenerationDayView(devices: devices, freshness: freshness),
+                  _InstallerFold(
+                    child: GrowattReportSection(
+                      devices: devices,
+                      scopes: {
+                        for (final entry in freshness.entries)
+                          if (entry.value.valuesLabel != null)
+                            entry.key: entry.value.valuesLabel!,
+                      },
+                    ),
                   ),
-                  const SizedBox(height: 20),
-                  GrowattReportSection(devices: devices),
                 ],
               );
             },
@@ -863,4 +886,27 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       onCount: (value) => setState(() => _simCountRaw = value),
     );
   }
+}
+
+/// "Para o instalador": the technical report of the inverter, closed.
+class _InstallerFold extends StatelessWidget {
+  const _InstallerFold({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Theme(
+    data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+    child: ExpansionTile(
+      key: const ValueKey('generation-report-installer'),
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.only(top: 8),
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      title: Text(
+        'Para o instalador',
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
+      children: [child],
+    ),
+  );
 }

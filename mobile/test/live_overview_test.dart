@@ -198,7 +198,7 @@ void main() {
     await _settle(tester);
 
     expect(find.byKey(const ValueKey('on-grid-card')), findsOneWidget);
-    expect(find.text('Geração do sistema on-grid'), findsOneWidget);
+    expect(find.text('Geração solar'), findsOneWidget);
     expect(find.text('AVISOS DO MOMENTO'), findsNothing);
     expect(find.text('Última hora'), findsNothing);
     expect(find.text('AO VIVO'), findsNothing);

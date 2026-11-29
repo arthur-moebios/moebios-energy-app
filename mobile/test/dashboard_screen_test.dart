@@ -111,14 +111,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.text('Nenhum inversor cadastrado'), findsNothing);
-      expect(find.text('Geração do sistema on-grid'), findsOneWidget);
+      expect(find.text('Geração solar'), findsOneWidget);
+      expect(find.textContaining('on-grid'), findsNothing);
       expect(find.byKey(const ValueKey('on-grid-card')), findsOneWidget);
-      expect(find.text('Saída do inversor (CA)'), findsOneWidget);
-      expect(find.text('Placas solares (CC)'), findsOneWidget);
-      expect(find.text('Ver todos os dados (82 medições)'), findsOneWidget);
-      expect(find.text('Histórico diário e curvas de geração'), findsOneWidget);
-      // The fixture sample is old for "now": the card says so and stays still.
+      expect(find.text('Para o instalador'), findsOneWidget);
+      expect(find.text('Ver a geração por dia'), findsOneWidget);
+      // The fixture sample is old for "now": the card says so, the header
+      // speaks of the last reading and never "Atualizado agora".
+      expect(
+        find.byKey(const ValueKey('generation-state-stale')),
+        findsOneWidget,
+      );
       expect(find.text('Sem leitura recente'), findsOneWidget);
+      expect(
+        find.text('Última leitura 26/11 às 17:46 · puxe para atualizar'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Atualizado'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

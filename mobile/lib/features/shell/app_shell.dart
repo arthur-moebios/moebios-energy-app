@@ -6,6 +6,7 @@ import '../../core/app_state.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/app_widgets.dart';
+import '../../shared/fit_text.dart';
 import 'live_refresh.dart';
 
 class AppShell extends ConsumerStatefulWidget {
@@ -193,10 +194,12 @@ class _AppShellState extends ConsumerState<AppShell> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Flexible(
-              child: Text(
+              // The whole name: on two lines or smaller, never "Planta de
+              // Ger…". The bar keeps the room it has.
+              child: FitText(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
+                textAlign: TextAlign.start,
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),

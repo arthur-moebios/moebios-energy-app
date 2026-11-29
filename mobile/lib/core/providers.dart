@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/advisor/advisor_models.dart';
 import '../features/alerts/alerts_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/dashboard/battery_cycle_models.dart';
@@ -154,6 +155,16 @@ final dashboardProvider = FutureProvider.autoDispose.family<JsonMap, int>(
 final diagramProvider = FutureProvider.autoDispose.family<JsonMap, int>(
   (ref, plantId) => ref.watch(apiClientProvider).electricalDiagram(plantId),
 );
+
+/// The advisories of a plant, asked for the Alertas tab of a plant that only
+/// generates: its alert card "sem leitura" comes from here.
+final generationAdvisoriesProvider = FutureProvider.autoDispose
+    .family<Advisories, int>(
+      (ref, plantId) async => Advisories.fromJson(
+        await ref.watch(apiClientProvider).advisories(plantId),
+      ),
+      retry: noAutomaticRetry,
+    );
 
 final eventsProvider = FutureProvider.autoDispose.family<JsonMap, int>(
   (ref, plantId) => ref.watch(apiClientProvider).events(plantId),

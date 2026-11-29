@@ -85,8 +85,14 @@ class AdvisorTopBanner extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 2),
                             child: Text(
                               text,
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
+                              // The words of a plant that only generates say
+                              // what to do: they are never cut.
+                              maxLines: advisories.generation.isEmpty
+                                  ? 3
+                                  : null,
+                              overflow: advisories.generation.isEmpty
+                                  ? TextOverflow.ellipsis
+                                  : null,
                               style: theme.textTheme.bodyMedium,
                             ),
                           ),

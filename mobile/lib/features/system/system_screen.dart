@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/network/api_client.dart' show JsonMap;
 import '../../core/providers.dart';
 import '../../shared/app_widgets.dart';
 import '../../shared/formatters.dart';
+import '../generation/generation_freshness.dart';
 import 'details_tab.dart';
 import 'diagram_tab.dart';
 import 'equipment_facts.dart';
@@ -53,7 +55,15 @@ class _SystemScreenState extends ConsumerState<SystemScreen> {
     }
 
     final dashboard = ref.watch(dashboardProvider(plantId));
-    final diagram = ref.watch(diagramProvider(plantId));
+    // A plant that only generates has no diagram to draw: its tab is a fixed
+    // message, so the diagram is not asked for (nor before the overview says
+    // which kind of plant this is: it is already loaded by the home screen).
+    // The last overview that arrived, even if the last round failed: an
+    // error does not make the screen forget which kind of plant this is.
+    final known = dashboard.value;
+    final diagram = known == null || isGenerationOnly(known)
+        ? const AsyncLoading<JsonMap>()
+        : ref.watch(diagramProvider(plantId));
     return dashboard.when(
       loading: () => const LoadingPanel(),
       error: (error, stackTrace) => Padding(

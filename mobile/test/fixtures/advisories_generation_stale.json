@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "message": null,
+ "summary": {
+  "level": "attention",
+  "title": "Sem leitura do inversor há 3 dias",
+  "text": "A última leitura chegou em 26/11 às 17:46. O aparelho que envia os dados do inversor parou de mandar. Confira se ele está ligado e com internet.",
+  "inverter_id": null,
+  "code": "generation_stale"
+ },
+ "inverters": [],
+ "generation": [
+  {
+   "device_id": 1,
+   "name": "MIN 8000tl-x",
+   "model": "MIN 8000TL-X(E)",
+   "freshness": {
+    "state": "stale",
+    "last_reading_at": "2026-11-26T17:46:48-03:00",
+    "last_reading_label": "26/11 às 17:46",
+    "age_seconds": 229212,
+    "days_without_reading": 3,
+    "delayed": false,
+    "sun_hours": {
+     "start": "07:00",
+     "end": "17:00",
+     "source": "fixed"
+    },
+    "headline": "Sem leitura há 3 dias",
+    "detail": "A última chegou em 26/11 às 17:46.",
+    "advice": "O aparelho que envia os dados do inversor parou de mandar. Confira se ele está ligado e com internet.",
+    "note": null,
+    "highlight": {
+     "value": 18.6,
+     "unit": "kWh",
+     "label": "geradas em 26/11, até a última leitura"
+    },
+    "values_label": "na última leitura (26/11)"
+   },
+   "cards": [
+    {
+     "code": "generation_stale",
+     "severity": "warning",
+     "icon": "offline",
+     "title": "Sem leitura do inversor há 3 dias",
+     "text": "A última leitura chegou em 26/11 às 17:46. O aparelho que envia os dados do inversor parou de mandar. Confira se ele está ligado e com internet.",
+     "since": "2026-11-26T17:46:48-03:00"
+    }
+   ]
+  }
+ ]
+}

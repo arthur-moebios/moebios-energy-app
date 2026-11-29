@@ -3,10 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
+import 'fit_text.dart';
 import 'formatters.dart';
-
-/// The biggest letters the drawing takes from the system's text size.
-const double _maxTextScale = 1.3;
 
 class AnimatedEnergyFlow extends StatefulWidget {
   const AnimatedEnergyFlow({required this.inverter, this.live, super.key});
@@ -81,7 +79,7 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
     // Inside the drawing the system's big letters stop at 1.3x: the four
     // corners and the inverter have a fixed room, and the same numbers are in
     // the cards below at full size.
-    maxScaleFactor: _maxTextScale,
+    maxScaleFactor: drawingMaxTextScale,
     child: Builder(builder: _flow),
   );
 
@@ -331,7 +329,7 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
                                           ),
                                     ),
                             ),
-                            _FitText(
+                            FitText(
                               model.isEmpty ? 'INVERSOR' : model,
                               style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(fontWeight: FontWeight.w800),
@@ -395,78 +393,6 @@ List<_FlowLeg> _flowLegs(Map<String, dynamic> inverter) {
   ];
 }
 
-/// A caption of the drawing, whole: on as many lines as it is given when it
-/// has to, and smaller (never below half) when even that is not enough, a long
-/// word or a big system font. A word is never broken in the middle and it
-/// ends in "…" only when it is hopeless.
-class _FitText extends StatelessWidget {
-  const _FitText(this.text, {required this.style, this.maxLines = 1});
-
-  final String text;
-  final TextStyle? style;
-  final int maxLines;
-
-  /// The sizes tried, from the normal one down.
-  static const _steps = [1.0, 0.92, 0.84, 0.76, 0.68, 0.6, 0.52];
-
-  @override
-  Widget build(BuildContext context) {
-    final base = (style ?? const TextStyle(fontSize: 11));
-    final scaler = MediaQuery.textScalerOf(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final size = base.fontSize ?? 11;
-
-        bool fits(double factor) {
-          final sized = base.copyWith(fontSize: size * factor);
-          final wrapped = TextPainter(
-            text: TextSpan(text: text, style: sized),
-            maxLines: maxLines,
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.center,
-            textScaler: scaler,
-          )..layout(maxWidth: width);
-          final tooLong = wrapped.didExceedMaxLines;
-          wrapped.dispose();
-          if (tooLong) {
-            return false;
-          }
-          // A word wider than the line would be broken in the middle.
-          for (final word in text.split(RegExp(r'\s+'))) {
-            final single = TextPainter(
-              text: TextSpan(text: word, style: sized),
-              textDirection: TextDirection.ltr,
-              textScaler: scaler,
-            )..layout();
-            final wide = single.width > width;
-            single.dispose();
-            if (wide) {
-              return false;
-            }
-          }
-          return true;
-        }
-
-        var factor = _steps.last;
-        for (final step in _steps) {
-          if (fits(step)) {
-            factor = step;
-            break;
-          }
-        }
-        return Text(
-          text,
-          maxLines: maxLines,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: base.copyWith(fontSize: size * factor),
-        );
-      },
-    );
-  }
-}
-
 class _FlowEndpoint extends StatelessWidget {
   const _FlowEndpoint({
     required this.title,
@@ -496,7 +422,7 @@ class _FlowEndpoint extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _FitText(
+        FitText(
           title,
           style: label?.copyWith(
             letterSpacing: 0.8,
@@ -516,13 +442,13 @@ class _FlowEndpoint extends StatelessWidget {
           child: Icon(icon, size: 19, color: color),
         ),
         const SizedBox(height: 4),
-        _FitText(
+        FitText(
           value,
           maxLines: valueLines,
           style: label?.copyWith(fontWeight: FontWeight.w700),
         ),
         if (note != null)
-          _FitText(note!, maxLines: 2, style: label?.copyWith(color: muted)),
+          FitText(note!, maxLines: 2, style: label?.copyWith(color: muted)),
       ],
     );
   }

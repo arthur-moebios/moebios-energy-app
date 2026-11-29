@@ -13,6 +13,7 @@ import '../../shared/formatters.dart';
 import '../advisor/advisor_banner.dart';
 import '../advisor/advisor_models.dart';
 import '../advisor/advisor_section.dart';
+import '../generation/generation_freshness.dart';
 import '../live/live_feed.dart';
 import '../live/live_sections.dart';
 import '../live/live_situation.dart' show liveFreshSeconds;
@@ -113,6 +114,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     }
     // The overview asks again every 5 s: a round that fails (no signal, 429)
     // keeps what is on screen, and the age below says how old it is.
+    // The last round failed: what is on screen is the last good answer.
+    final failed = state.hasError;
     return state.when(
       skipError: true,
       loading: () => const LoadingPanel(),
@@ -137,6 +140,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
         final inverters = asJsonMaps(data['inverters']);
         final generationDevices = asJsonMaps(data['generation_devices']);
+        final generationOnly = isGenerationOnly(data);
         final serverTime = parseNumber(data['server_time']);
         final clock = _clock!;
         return RefreshIndicator(
@@ -184,17 +188,37 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              ClockBuilder<String>(
-                select: (now) => ageInWords(clock.sinceReceived(now)),
-                builder: (context, age) => Text(
-                  'Atualizado $age · puxe para atualizar',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+              if (generationOnly)
+                // What matters for a plant that only generates is when the
+                // inverter last spoke; but when the app itself has had no
+                // answer for a while (or the last round failed) it says so.
+                ClockBuilder<String>(
+                  select: (now) => _generationHeader(
+                    generationDevices,
+                    outdated: _responseOutdated(failed, clock, now),
+                    age: clock.sinceReceived(now),
+                  ),
+                  builder: (context, line) => Text(
+                    line,
+                    key: const ValueKey('generation-header-line'),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                )
+              else
+                ClockBuilder<String>(
+                  select: (now) => ageInWords(clock.sinceReceived(now)),
+                  builder: (context, age) => Text(
+                    'Atualizado $age · puxe para atualizar',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-              ),
               const SizedBox(height: 20),
-              if (inverters.isNotEmpty && advisoryBannerShown(live.advisories))
+              if ((inverters.isNotEmpty || generationDevices.isNotEmpty) &&
+                  advisoryBannerShown(live.advisories))
                 _topBanner(live.advisories!),
               if (inverters.isNotEmpty)
                 BatteryCycleCard(
@@ -227,19 +251,74 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
               if (generationDevices.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                const SectionHeading('Geração do sistema on-grid'),
+                const SectionHeading('Geração solar'),
                 ...generationDevices.map(
                   (device) => Padding(
                     padding: const EdgeInsets.only(bottom: 14),
-                    child: OnGridCard(device: device),
+                    // A live block stops saying "agora" when the app has no
+                    // news; night and stale have nothing to take back.
+                    child: ClockBuilder<bool>(
+                      select: (now) =>
+                          generationOnly &&
+                          _responseOutdated(failed, clock, now),
+                      builder: (context, outdated) => OnGridCard(
+                        device: device,
+                        outdated: outdated,
+                        adviceInBanner:
+                            generationOnly &&
+                            advisoryBannerShown(live.advisories),
+                      ),
+                    ),
                   ),
                 ),
               ],
+              if (generationOnly)
+                // The notices of a plant that only generates: the card says
+                // the state, this block carries the alert card. When all is
+                // well there is nothing to add.
+                AdvisorSection(
+                  key: _advisoriesKey,
+                  advisories: live.advisories,
+                  summaryAbove: true,
+                  showCalmSummary: false,
+                ),
             ],
           ),
         );
       },
     );
+  }
+
+  /// The answer the screen shows is too old to vouch for (more than two
+  /// minutes, the screen asks every 5 s or 60 s) or the last round failed.
+  bool _responseOutdated(bool failed, ReadingClock clock, DateTime now) =>
+      failed || clock.sinceReceived(now) > 120;
+
+  /// "Última leitura 26/11 às 17:46 · puxe para atualizar", from the
+  /// freshness of the first inverter that generates; with no news from the
+  /// server, "Sem atualização há 3 min · última leitura 26/11 às 17:46 · puxe
+  /// para atualizar".
+  String _generationHeader(
+    List<Map<String, dynamic>> devices, {
+    required bool outdated,
+    required double age,
+  }) {
+    final label = devices
+        .map((device) => GenerationFreshness.of(device).lastReadingLabel)
+        .whereType<String>()
+        .firstOrNull;
+    if (outdated) {
+      final since = age < 5
+          ? 'Sem atualização'
+          : 'Sem atualização ${ageInWords(age)}';
+      final reading = label == null
+          ? 'ainda não chegou nenhuma leitura'
+          : 'última leitura $label';
+      return '$since · $reading · puxe para atualizar';
+    }
+    return label == null
+        ? 'Ainda não chegou nenhuma leitura · puxe para atualizar'
+        : 'Última leitura $label · puxe para atualizar';
   }
 
   /// The strip on the top for "atenção" and "urgente" advisories.
