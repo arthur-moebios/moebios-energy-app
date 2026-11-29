@@ -28,6 +28,8 @@ import 'planning/planning_report.dart';
 import 'simulations/simulation_controls.dart';
 import 'simulations/simulation_models.dart';
 import 'simulations/simulation_report.dart';
+import 'simulations/whatif_card.dart';
+import 'simulations/whatif_controller.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -194,6 +196,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         final isPlanning = _reportSection == 'planning';
         final isSimulation = _reportSection == 'simulation';
         final isModes = _reportSection == 'modes';
+        if (isSimulation) {
+          // "Simular um dia" keeps what was chosen while Simulações recalculates
+          // its averages (the card is replaced by the "Calculando" box then).
+          ref.listen(whatIfProvider(plantId), (previous, next) {});
+        }
         // The period of the averages (Simulações, Planejamento, Modos): one
         // choice for the three, kept on the device. They wait for it to be
         // read so a 7 day request does not go out before the 6 months chosen.
@@ -386,7 +393,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     data: (report) => Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _report(context, report, inverters, chosenInverter),
+                        _report(
+                          context,
+                          plantId,
+                          report,
+                          inverters,
+                          chosenInverter,
+                        ),
                         ..._generationSection(report),
                       ],
                     ),
@@ -795,6 +808,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   Widget _report(
     BuildContext context,
+    int plantId,
     Map<String, dynamic> report,
     List<Map<String, dynamic>> inverters,
     int inverterId,
@@ -839,6 +853,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     return SimulationReport(
       report: report,
       inputs: _simulationInputs(inverterId),
+      whatIf: WhatIfCard(
+        plantId: plantId,
+        inverterId: _simulationWhole ? null : inverterId,
+      ),
       onSimRecharge: (value) => setState(() => _simRecharge = value),
       onPlanRecharge: (value) =>
           setState(() => _includeBatteryRecharge = value),

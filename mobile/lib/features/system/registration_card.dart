@@ -5,8 +5,8 @@ import 'node_details.dart';
 import 'system_format.dart';
 
 /// What is registered for one inverter, as the server keeps it: the groups of
-/// panels and the batteries. It only shows; the registration itself is done on
-/// the site.
+/// panels and the batteries. It only shows; the registration itself is done in
+/// "Equipamentos", where each inverter has its own buttons.
 class RegistrationCard extends StatelessWidget {
   const RegistrationCard({required this.inverter, super.key});
 
@@ -143,7 +143,7 @@ class RegistrationCard extends StatelessWidget {
     children.add(
       Text(
         'Para cadastrar ou alterar as placas, a bateria, o nome e o modelo, '
-        'use o site. Aqui o aplicativo só mostra o que está cadastrado.',
+        'abra a aba Equipamentos. Aqui você só vê o que está cadastrado.',
         style: TextStyle(fontSize: 12.5, height: 1.45, color: muted),
       ),
     );

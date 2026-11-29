@@ -134,15 +134,21 @@ class ApiClient {
   /// "E se…": simulates a scenario (more panels, more batteries, another mode,
   /// an outage) against the way the system runs today. [params] are the query
   /// parameters of the endpoint; null values are left out.
+  ///
+  /// [cancelToken] drops a request the screen no longer wants (the answer of a
+  /// choice that was changed again), and the answer may take up to 45 s.
   Future<JsonMap> whatIf(
     int plantId, {
     Map<String, Object?> params = const {},
+    CancelToken? cancelToken,
   }) => _get(
     '/plants/$plantId/reports/what-if',
     queryParameters: {
       for (final entry in params.entries)
         if (entry.value != null) entry.key: entry.value,
     },
+    receiveTimeout: longReceiveTimeout,
+    cancelToken: cancelToken,
   );
 
   Future<JsonMap> modes(
@@ -195,6 +201,37 @@ class ApiClient {
     'layout': layout,
   });
 
+  /// Replaces the whole set of groups of panels of one inverter: what is sent
+  /// is what the inverter will have, and an empty list erases them all.
+  Future<JsonMap> savePvArrays(
+    int plantId,
+    int inverterId,
+    List<Map<String, Object?>> arrays,
+  ) => _post('/plants/$plantId/inverters/$inverterId/pv-arrays', {
+    'arrays': arrays,
+  });
+
+  /// Saves the batteries of one inverter. The answer carries the validation of
+  /// the way they are wired (`topology_validation`), also when it is not
+  /// "valid": it is saved all the same.
+  Future<JsonMap> saveBatteryConfig(
+    int plantId,
+    int inverterId,
+    Map<String, Object?> body,
+  ) => _post('/plants/$plantId/inverters/$inverterId/battery-config', body);
+
+  /// The name and model of an inverter. Both are always sent: what is left
+  /// out would be erased.
+  Future<JsonMap> saveInverterIdentity(
+    int plantId,
+    int inverterId, {
+    required String nickname,
+    required String model,
+  }) => _patch('/plants/$plantId/inverters/$inverterId/identity', {
+    'nickname': nickname,
+    'model': model,
+  });
+
   Future<JsonMap> events(int plantId) => _get('/plants/$plantId/events');
 
   Future<JsonMap> notificationStatus() => _get('/notifications/status');
@@ -245,10 +282,12 @@ class ApiClient {
     String path, {
     Map<String, Object?>? queryParameters,
     Duration? receiveTimeout,
+    CancelToken? cancelToken,
   }) async {
     final response = await _dio.get<Object?>(
       path,
       queryParameters: queryParameters,
+      cancelToken: cancelToken,
       options: receiveTimeout == null
           ? null
           : Options(receiveTimeout: receiveTimeout),

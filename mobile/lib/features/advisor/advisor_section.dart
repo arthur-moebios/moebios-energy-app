@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/formatters.dart';
+import 'advisor_bars.dart';
 import 'advisor_models.dart';
 
 /// Cards listed before "Ver mais" when something is going on.
@@ -377,6 +378,7 @@ class _AdvisoryTile extends StatelessWidget {
         generator.levelLabel,
       body,
       if (goalRowsHaveText) ...[for (final goal in goals) goal.text],
+      if (card.bars.isNotEmpty) AdvisoryBars.spokenOf(card.bars),
     ].where((part) => part.isNotEmpty).join('. ');
 
     return Semantics(
@@ -463,6 +465,10 @@ class _AdvisoryTile extends StatelessWidget {
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
+                    ],
+                    if (card.bars.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      AdvisoryBars(bars: card.bars),
                     ],
                   ],
                 ),

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +6,7 @@ import '../../core/app_state.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/app_widgets.dart';
+import 'live_refresh.dart';
 
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({required this.navigationShell, super.key});
@@ -18,47 +17,7 @@ class AppShell extends ConsumerStatefulWidget {
   ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends ConsumerState<AppShell>
-    with WidgetsBindingObserver {
-  Timer? _refreshTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _startRefreshTimer();
-  }
-
-  @override
-  void dispose() {
-    _refreshTimer?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _startRefreshTimer();
-    } else {
-      _refreshTimer?.cancel();
-      _refreshTimer = null;
-    }
-  }
-
-  void _startRefreshTimer() {
-    _refreshTimer?.cancel();
-    _refreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (!mounted || widget.navigationShell.currentIndex != 0) {
-        return;
-      }
-      final plantId = ref.read(selectedPlantProvider);
-      if (plantId != null) {
-        ref.invalidate(dashboardProvider(plantId));
-      }
-    });
-  }
-
+class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
     ref.listen(bootstrapProvider, (previous, next) {
@@ -116,24 +75,29 @@ class _AppShellState extends ConsumerState<AppShell>
           const SizedBox(width: 4),
         ],
       ),
-      body: bootstrapState.when(
-        loading: () => const LoadingPanel(),
-        error: (error, stackTrace) => Padding(
-          padding: const EdgeInsets.all(20),
-          child: ErrorPanel(
-            error: error,
-            onRetry: () => ref.invalidate(bootstrapProvider),
+      // "Início" asks again every 5 s while it is the tab on screen and the
+      // app is in front; no other tab and no background asks for anything.
+      body: LiveRefreshScope(
+        active: widget.navigationShell.currentIndex == 0,
+        child: bootstrapState.when(
+          loading: () => const LoadingPanel(),
+          error: (error, stackTrace) => Padding(
+            padding: const EdgeInsets.all(20),
+            child: ErrorPanel(
+              error: error,
+              onRetry: () => ref.invalidate(bootstrapProvider),
+            ),
           ),
+          data: (bootstrap) {
+            final selectedPlant = bootstrap.plants
+                .where((plant) => plant.id == selectedPlantId)
+                .firstOrNull;
+            if (selectedPlant == null) {
+              return _plantSelection(bootstrap);
+            }
+            return widget.navigationShell;
+          },
         ),
-        data: (bootstrap) {
-          final selectedPlant = bootstrap.plants
-              .where((plant) => plant.id == selectedPlantId)
-              .firstOrNull;
-          if (selectedPlant == null) {
-            return _plantSelection(bootstrap);
-          }
-          return widget.navigationShell;
-        },
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: widget.navigationShell.currentIndex,

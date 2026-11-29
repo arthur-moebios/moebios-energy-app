@@ -456,7 +456,7 @@ void main() {
       expect(find.text('Falta cadastrar'), findsNWidgets(3));
       expect(
         find.text(
-          'Cadastre as placas deste inversor pelo site para ver a previsão de sol.',
+          'Cadastre as placas deste inversor para ver a previsão de sol.',
         ),
         findsNWidgets(2),
       );
@@ -711,7 +711,7 @@ void main() {
     });
 
     testWidgets(
-      'what is registered is shown, and said to be changed on the site',
+      'what is registered is shown, and said to be changed in Equipamentos',
       (tester) async {
         await _show(tester, _stalePair(), tab: 'Detalhes');
         expect(find.text('O que está cadastrado'), findsOneWidget);
@@ -735,7 +735,8 @@ void main() {
         expect(find.text('44,8–57,6 V'), findsOneWidget);
         expect(find.text('6,00 kW'), findsOneWidget);
         expect(find.text('4,00 kW'), findsOneWidget);
-        expect(find.textContaining('use o site'), findsOneWidget);
+        expect(find.textContaining('abra a aba Equipamentos'), findsOneWidget);
+        expect(find.textContaining('use o site'), findsNothing);
         // Nothing to change here: no field and no button of registration.
         expect(find.textContaining('Editar placas'), findsNothing);
         expect(find.textContaining('Cadastrar'), findsNothing);

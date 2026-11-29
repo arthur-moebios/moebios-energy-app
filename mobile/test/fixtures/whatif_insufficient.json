@@ -1,0 +1,301 @@
+{
+ "status": "insufficient_history",
+ "message": "Ainda não há dias completos de leitura deste inversor para simular. Volte quando ele tiver alguns dias de dados.",
+ "inverter": {
+  "id": 1,
+  "name": "Inversor A",
+  "has_battery": true,
+  "has_panels": true,
+  "panels_connection": "manual",
+  "battery": {
+   "model": "Bateria A",
+   "quantity": 2,
+   "battery_kwh": 5.12,
+   "total_kwh": 10.24,
+   "scenario_total_kwh": 15.36,
+   "reserve_percent": 5,
+   "mode": "sub",
+   "mode_known": true,
+   "mode_label": "Sol → rede → bateria",
+   "mode_text": "usa o sol primeiro, depois a rede, e guarda a bateria para quando a rede faltar",
+   "scenario_mode": "sub",
+   "scenario_mode_label": "Sol → rede → bateria",
+   "scenario_mode_text": "usa o sol primeiro, depois a rede, e guarda a bateria para quando a rede faltar"
+  }
+ },
+ "inputs": null,
+ "options": {
+  "inverter_id": {
+   "default": 1,
+   "choices": [
+    {
+     "id": 1,
+     "name": "Inversor A",
+     "has_battery": true
+    },
+    {
+     "id": 2,
+     "name": "Inversor B",
+     "has_battery": true
+    }
+   ]
+  },
+  "extra_panels": {
+   "min": 0,
+   "max": 40,
+   "step": 1,
+   "default": 0,
+   "label": "Placa de 460 W, igual às suas"
+  },
+  "panel_wp": {
+   "default": 460,
+   "registered": 460,
+   "choices": [
+    460,
+    470,
+    480,
+    500,
+    510,
+    520,
+    530,
+    540,
+    550,
+    560,
+    570,
+    580,
+    600,
+    610,
+    620,
+    630,
+    640,
+    650,
+    660,
+    670,
+    700,
+    710,
+    715,
+    720,
+    730
+   ],
+   "label": "Placa de 460 W, igual às suas"
+  },
+  "extra_batteries": {
+   "min": 0,
+   "max": 8,
+   "step": 1,
+   "default": 0,
+   "unit_kwh": 5,
+   "label": "Bateria de 5 kWh, igual à sua"
+  },
+  "consumption_percent": {
+   "min": -50,
+   "max": 100,
+   "step": 5,
+   "default": 0,
+   "label": "Consumo da casa",
+   "help": "-20 significa gastar 20% menos energia; 20, gastar 20% mais."
+  },
+  "panels_connected": {
+   "default": false,
+   "default_source": "recent_habit",
+   "value": false,
+   "source": "recent_habit",
+   "applicable": true,
+   "current": "manual",
+   "habit": {
+    "days_measured": 14,
+    "days_with_sun": 0,
+    "window_days": 14
+   },
+   "label": "Considerar os painéis que você já tem ligados neste inversor",
+   "help": "Seus painéis ficam no sistema da casa e só ajudam este inversor quando você os liga nele. Por padrão a simulação segue o que o inversor mediu (no dia escolhido ou nos últimos 14 dias); marque para ver como seria com eles ligados aqui.",
+   "alternative": {
+    "value": true,
+    "param": "panels_connected=1",
+    "label": "Ver como ficaria com as placas que você já tem ligadas neste inversor"
+   }
+  },
+  "mode": {
+   "default": "current",
+   "current": "sub",
+   "known": true,
+   "label": "Modo de uso do inversor",
+   "help": "Escolha como o inversor reparte o trabalho entre sol, bateria e rede. Só a simulação muda: nada é alterado no equipamento."
+  },
+  "modes": [
+   {
+    "code": "sbu",
+    "label": "Sol → bateria → rede",
+    "text": "Usa o sol primeiro, depois a bateria, e só recorre à rede quando a bateria chega no mínimo. A bateria trabalha todo dia.",
+    "current": false
+   },
+   {
+    "code": "sub",
+    "label": "Sol → rede → bateria",
+    "text": "Usa o sol primeiro, depois a rede. A bateria fica guardada para quando a rede faltar.",
+    "current": true
+   },
+   {
+    "code": "uti",
+    "label": "Rede primeiro",
+    "text": "Usa a rede primeiro; o sol serve só para carregar a bateria, que fica guardada para quando a rede faltar.",
+    "current": false
+   }
+  ],
+  "sky": {
+   "default": "forecast",
+   "choices": [
+    {
+     "value": "forecast",
+     "label": "Previsão do tempo",
+     "available": true,
+     "note": "O sol que a previsão do tempo espera para o dia simulado."
+    },
+    {
+     "value": "sunny",
+     "label": "Dia de sol",
+     "available": true,
+     "note": "Um dia de céu aberto."
+    },
+    {
+     "value": "cloudy",
+     "label": "Dia nublado",
+     "available": true,
+     "note": "Um dia fechado, com pouco sol."
+    },
+    {
+     "value": "typical",
+     "label": "Dia típico",
+     "available": true,
+     "note": "A média da época do ano no seu local, com dias de sol e nublados."
+    }
+   ]
+  },
+  "outage": {
+   "start_hour": {
+    "min": 0,
+    "max": 23,
+    "step": 1,
+    "default": null,
+    "label": "A rede cai às"
+   },
+   "hours": {
+    "min": 1,
+    "max": 48,
+    "step": 1,
+    "default": null,
+    "label": "e fica fora por"
+   },
+   "help": "Deixe vazio para não simular queda de rede."
+  },
+  "base_day": {
+   "default": "typical",
+   "choices": [
+    {
+     "value": "typical",
+     "label": "Dia típico (média dos últimos 14 dias)",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-27",
+     "label": "Ontem (sex, 27/11)",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-26",
+     "label": "qui, 26/11",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-25",
+     "label": "qua, 25/11",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-24",
+     "label": "ter, 24/11",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-23",
+     "label": "seg, 23/11",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-22",
+     "label": "dom, 22/11",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-21",
+     "label": "sáb, 21/11",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-20",
+     "label": "sex, 20/11",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-19",
+     "label": "qui, 19/11",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-18",
+     "label": "qua, 18/11",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-17",
+     "label": "ter, 17/11",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-16",
+     "label": "seg, 16/11",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-15",
+     "label": "dom, 15/11",
+     "available": true,
+     "panels_connected": false
+    },
+    {
+     "value": "2026-11-14",
+     "label": "sáb, 14/11",
+     "available": true,
+     "panels_connected": false
+    }
+   ]
+  }
+ },
+ "base": null,
+ "sky": null,
+ "baseline": null,
+ "scenario": null,
+ "delta": null,
+ "summary": [],
+ "summary_text": "",
+ "monthly_estimate": null,
+ "assumptions": [],
+ "confidence": null,
+ "warnings": [],
+ "version": 1,
+ "generated_at": "2026-11-28T20:31:13-03:00",
+ "timezone": "America/Sao_Paulo"
+}

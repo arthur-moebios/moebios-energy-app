@@ -44,6 +44,27 @@ class FakeSystemApi extends ApiClient {
   /// Each `saveElectricalDiagramDraft`: plant, topology and layout.
   final drafts = <({int plant, JsonMap topology, JsonMap layout})>[];
 
+  /// Each save of the registration of "Equipamentos", with what was sent.
+  final panelSaves =
+      <({int plant, int inverter, List<Map<String, Object?>> arrays})>[];
+  final batterySaves =
+      <({int plant, int inverter, Map<String, Object?> body})>[];
+  final identitySaves =
+      <({int plant, int inverter, String nickname, String model})>[];
+
+  /// What the battery save answers (the server's `topology_validation`).
+  Map<String, dynamic>? topologyAnswer = {'status': 'valid', 'errors': []};
+
+  /// Thrown by the next registration saves while it is set.
+  Object? registrationError;
+
+  /// A registration save waits for this to complete, when it is set.
+  Completer<void>? registrationGate;
+
+  /// Runs when a registration save went through (a test makes the server
+  /// "keep" the data by changing [dashboardData] here).
+  void Function()? onRegistrationSaved;
+
   Object? dashboardError;
   Object? settingError;
   Object? saveError;
@@ -89,6 +110,59 @@ class FakeSystemApi extends ApiClient {
       value: value,
     ));
     return {'id': 99, 'status': 'pending'};
+  }
+
+  Future<void> _registrationTurn(String call) async {
+    calls.add(call);
+    await registrationGate?.future;
+    if (registrationError != null) {
+      throw registrationError!;
+    }
+  }
+
+  @override
+  Future<JsonMap> savePvArrays(
+    int plantId,
+    int inverterId,
+    List<Map<String, Object?>> arrays,
+  ) async {
+    await _registrationTurn('panels $plantId/$inverterId');
+    panelSaves.add((plant: plantId, inverter: inverterId, arrays: arrays));
+    onRegistrationSaved?.call();
+    return {'saved': true};
+  }
+
+  @override
+  Future<JsonMap> saveBatteryConfig(
+    int plantId,
+    int inverterId,
+    Map<String, Object?> body,
+  ) async {
+    await _registrationTurn('battery $plantId/$inverterId');
+    batterySaves.add((plant: plantId, inverter: inverterId, body: body));
+    onRegistrationSaved?.call();
+    return {
+      'battery_config': <String, dynamic>{},
+      'topology_validation': topologyAnswer,
+    };
+  }
+
+  @override
+  Future<JsonMap> saveInverterIdentity(
+    int plantId,
+    int inverterId, {
+    required String nickname,
+    required String model,
+  }) async {
+    await _registrationTurn('identity $plantId/$inverterId');
+    identitySaves.add((
+      plant: plantId,
+      inverter: inverterId,
+      nickname: nickname,
+      model: model,
+    ));
+    onRegistrationSaved?.call();
+    return {'saved': true};
   }
 
   @override

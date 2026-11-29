@@ -1,0 +1,12 @@
+{
+ "status": "on_grid_only",
+ "message": "Este equipamento é ligado só à rede e não tem bateria.",
+ "inverter": {
+  "id": 3,
+  "name": "Inversor C",
+  "has_battery": false,
+  "has_panels": true
+ },
+ "version": 1,
+ "timezone": "America/Sao_Paulo"
+}

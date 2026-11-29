@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'equipment_facts.dart';
+import 'registration_form.dart';
+import 'registration_sheets.dart';
 import 'system_style.dart';
 
 /// "Equipamentos": one card for each inverter, with what is installed and what
 /// is still to register, as a chain: Placas → Inversor → Bateria → Casa. An
 /// inverter that only feeds the grid has its own chain, with no battery.
+///
+/// With a [plantId], each inverter can have its panels, its battery and its
+/// name and model registered or changed from here.
 class EquipmentTab extends StatelessWidget {
   const EquipmentTab({
     required this.inverters,
@@ -13,6 +18,8 @@ class EquipmentTab extends StatelessWidget {
     required this.now,
     required this.onOpenReports,
     this.needsPlant = false,
+    this.plantId,
+    this.catalog,
     super.key,
   });
 
@@ -21,6 +28,10 @@ class EquipmentTab extends StatelessWidget {
   final DateTime now;
   final VoidCallback onOpenReports;
   final bool needsPlant;
+  final int? plantId;
+
+  /// `equipment_catalog` of the dashboard, where the battery models are.
+  final Object? catalog;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +54,15 @@ class EquipmentTab extends StatelessWidget {
             key: ValueKey('equipment-${inverter['id']}'),
             facts: inverterFacts(inverter, now),
             onOpenReports: onOpenReports,
+            onRegister: plantId == null
+                ? null
+                : (kind) => openRegistration(
+                    context,
+                    kind: kind,
+                    plantId: plantId!,
+                    inverter: inverter,
+                    batteryModels: batteryModelsOf(catalog),
+                  ),
           ),
           const SizedBox(height: 14),
         ],
@@ -106,11 +126,16 @@ class InverterEquipmentCard extends StatelessWidget {
   const InverterEquipmentCard({
     required this.facts,
     required this.onOpenReports,
+    this.onRegister,
     super.key,
   });
 
   final EquipmentFacts facts;
   final VoidCallback onOpenReports;
+
+  /// Opens the form to register the panels, the battery or the name and model.
+  /// Without it the card only shows.
+  final ValueChanged<RegistrationKind>? onRegister;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -135,6 +160,7 @@ class InverterEquipmentCard extends StatelessWidget {
             nodes: facts.chain,
             direction: facts.direction,
             onOpenReports: onOpenReports,
+            onRegister: onRegister,
           ),
         ],
       ),
@@ -230,12 +256,56 @@ class EquipmentChain extends StatelessWidget {
     required this.nodes,
     required this.direction,
     required this.onOpenReports,
+    this.onRegister,
     super.key,
   });
 
   final List<ChainNode> nodes;
   final BatteryDirection direction;
   final VoidCallback onOpenReports;
+  final ValueChanged<RegistrationKind>? onRegister;
+
+  /// "Cadastrar placas" while there are none, "Alterar placas" after.
+  Widget? _registerButton(ChainNode node) {
+    final register = onRegister;
+    if (register == null) {
+      return null;
+    }
+    final (kind, noun) = switch (node.kind) {
+      NodeKind.sun => (RegistrationKind.panels, 'placas'),
+      NodeKind.inverter => (RegistrationKind.identity, 'nome e modelo'),
+      NodeKind.battery => (RegistrationKind.battery, 'bateria'),
+      _ => (null, ''),
+    };
+    if (kind == null) {
+      return null;
+    }
+    final adding = node.missing != null;
+    final label = Text('${adding ? 'Cadastrar' : 'Alterar'} $noun');
+    final style = (adding ? FilledButton.styleFrom : OutlinedButton.styleFrom)(
+      minimumSize: const Size(0, 44),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+    );
+    final key = ValueKey('register-${kind.name}');
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: adding
+          ? FilledButton.icon(
+              key: key,
+              onPressed: () => register(kind),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: label,
+              style: style,
+            )
+          : OutlinedButton.icon(
+              key: key,
+              onPressed: () => register(kind),
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: label,
+              style: style,
+            ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +343,7 @@ class EquipmentChain extends StatelessWidget {
                     ),
                   ),
                 )
-              : null,
+              : _registerButton(node),
         ),
       );
     }

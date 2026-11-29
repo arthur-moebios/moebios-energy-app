@@ -6,6 +6,7 @@ import 'package:moebios_mobile/core/auth/auth_repository.dart';
 import 'package:moebios_mobile/core/network/api_client.dart';
 import 'package:moebios_mobile/core/providers.dart';
 import 'package:moebios_mobile/core/theme/app_theme.dart';
+import 'package:moebios_mobile/features/reports/common/inverter_picker.dart';
 import 'package:moebios_mobile/features/reports/day/day_timeline_charts.dart';
 import 'package:moebios_mobile/features/reports/day/day_timeline_view.dart';
 
@@ -148,6 +149,50 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('2 h 45 min na bateria'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the timeline comes right after the summary sentence; the '
+      'alert and the number cards are below it', (tester) async {
+    await _pump(tester, week());
+
+    double top(Finder finder) {
+      expect(finder, findsWidgets);
+      return tester.getTopLeft(finder.first).dy;
+    }
+
+    final picker = top(find.byType(InverterPicker));
+    final headline = top(find.byKey(const ValueKey('day-headline')));
+    final tracks = top(find.text('Quem alimentou a casa'));
+    final alert = top(find.text('Rede faltou por 2 h 45 min'));
+    final numbers = top(find.text('Consumo da casa'));
+    final curve = top(find.text('Consumo, sol e bateria'));
+    final origin = top(find.text('De onde veio a energia'));
+
+    expect(picker, lessThan(headline));
+    expect(headline, lessThan(tracks));
+    expect(tracks, lessThan(alert));
+    expect(alert, lessThan(numbers));
+    expect(numbers, lessThan(curve));
+    expect(curve, lessThan(origin));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('without an outage the number cards still come after the '
+      'timeline', (tester) async {
+    await _pump(tester, week(), initialDate: '2026-11-25');
+
+    final tracks = tester.getTopLeft(find.text('Quem alimentou a casa')).dy;
+    final numbers = tester.getTopLeft(find.text('Consumo da casa').first).dy;
+    final battery = tester
+        .getTopLeft(find.textContaining('Bateria: ').first)
+        .dy;
+    expect(tracks, lessThan(numbers));
+    expect(
+      numbers,
+      lessThan(battery),
+      reason: 'the battery note stays by them',
+    );
     expect(tester.takeException(), isNull);
   });
 

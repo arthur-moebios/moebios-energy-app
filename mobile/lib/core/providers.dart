@@ -142,8 +142,13 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   }
 }
 
+/// The overview of a plant. The screen asks for it again every 5 s while it is
+/// showing, and slows down by itself after a failure (see `LiveRefresher`):
+/// Riverpod's own retries would answer an error or a 429 with up to ten more
+/// requests, so there are none.
 final dashboardProvider = FutureProvider.autoDispose.family<JsonMap, int>(
   (ref, plantId) => ref.watch(apiClientProvider).dashboard(plantId),
+  retry: noAutomaticRetry,
 );
 
 final diagramProvider = FutureProvider.autoDispose.family<JsonMap, int>(

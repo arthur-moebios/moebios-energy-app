@@ -9,10 +9,11 @@ import '../advisor/advisor_models.dart';
 import 'live_models.dart';
 
 /// Least time between two rounds of "Última hora" + "Avisos do momento".
-/// The overview refreshes every 30 s; the live data follows it and never goes
-/// faster than this.
+/// The overview refreshes every 5 s; the last hour (30 s buckets) and the
+/// advisories do not need that, so they follow it no faster than this: two
+/// requests every 30 s, as before the overview went to 5 s.
 final liveMinRefreshProvider = Provider<Duration>(
-  (ref) => const Duration(seconds: 15),
+  (ref) => const Duration(seconds: 30),
 );
 
 /// What the live parts of the overview show. A failed call keeps the last
@@ -44,7 +45,7 @@ final liveFeedProvider = NotifierProvider.autoDispose
 
 /// Loads the last hour and the advisories of a plant, together with the
 /// overview: once on opening and whenever the overview itself refreshes
-/// (every 30 s, pull to refresh, button), at most every
+/// (every 5 s, pull to refresh, button), at most every
 /// [liveMinRefreshProvider]. The two calls are independent: one failing never
 /// takes the other down.
 class LiveFeed extends Notifier<LiveBundle> {
@@ -60,7 +61,9 @@ class LiveFeed extends Notifier<LiveBundle> {
       previous,
       next,
     ) {
-      if (next.hasValue && !next.isLoading) {
+      // An answer that arrived; a failed round (the old data stays on screen)
+      // is no reason to ask more.
+      if (next is AsyncData<JsonMap>) {
         unawaited(refresh());
       }
     });

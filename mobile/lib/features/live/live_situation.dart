@@ -23,9 +23,8 @@ enum LiveStatus {
 /// What the sentence is about, for the icon and the tint of the card.
 enum LiveTone { onGrid, onBattery, noGrid, attention, offline }
 
-/// A reading newer than this (seconds, by the server clock) is "ao vivo". The
-/// screen refreshes every 30 s, so this is the same 90 s the rest of the
-/// overview uses.
+/// A reading newer than this (seconds, by the server clock) is "ao vivo": the
+/// same 90 s the rest of the overview uses.
 const double liveFreshSeconds = 90;
 
 /// Older than this the inverter is "sem comunicação".

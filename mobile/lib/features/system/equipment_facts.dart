@@ -184,7 +184,7 @@ EquipmentFacts inverterFacts(Map<String, dynamic> inverter, DateTime now) {
       label: 'Placas',
       missing: MissingFact(
         'Falta cadastrar',
-        'Cadastre as placas deste inversor pelo site para ver a previsão de sol.',
+        'Cadastre as placas deste inversor para ver a previsão de sol.',
       ),
     );
   }
@@ -215,7 +215,7 @@ EquipmentFacts inverterFacts(Map<String, dynamic> inverter, DateTime now) {
       label: 'Inversor',
       missing: MissingFact(
         'Falta informar o modelo',
-        'Informe o modelo pelo site para saber exatamente qual equipamento é este.',
+        'Informe o modelo para saber exatamente qual equipamento é este.',
       ),
     );
   }
@@ -290,7 +290,7 @@ EquipmentFacts inverterFacts(Map<String, dynamic> inverter, DateTime now) {
       label: 'Bateria',
       missing: MissingFact(
         'Falta cadastrar',
-        'Cadastre a bateria deste inversor pelo site para ver quanto tempo ela segura a casa.',
+        'Cadastre a bateria deste inversor para ver quanto tempo ela segura a casa.',
       ),
     );
   }

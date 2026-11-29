@@ -50,6 +50,70 @@ class AdvisorySummary {
       );
 }
 
+/// How a bar of a card reads: `alert` is the one to look at (a consumption
+/// above the normal), `calm` the one to compare it with.
+enum AdvisoryBarTone { alert, calm }
+
+/// Most bars one card draws: the server sends two.
+const int advisoryBarsMax = 4;
+
+/// One horizontal bar of a card: "Agora 1.500 W" against "Normal 600 W".
+class AdvisoryBar {
+  const AdvisoryBar({
+    required this.label,
+    required this.value,
+    required this.text,
+    this.tone = AdvisoryBarTone.calm,
+  });
+
+  final String label;
+
+  /// What the length of the bar is made of; the screen scales it by the
+  /// biggest bar of the card. Never negative.
+  final double value;
+
+  /// The value as the server wrote it ("1.500 W"), shown as it came.
+  final String text;
+  final AdvisoryBarTone tone;
+
+  /// The bar the server describes, or null when it cannot be drawn: not an
+  /// object, no label or text, a value that is not a number or is negative.
+  static AdvisoryBar? tryParse(Object? json) {
+    if (json is! Map) {
+      return null;
+    }
+    final item = asJsonMap(json);
+    final value = parseNumber(item['value']);
+    final label = _text(item['label']);
+    final text = _text(item['text']);
+    if (value == null || value < 0 || label.isEmpty || text.isEmpty) {
+      return null;
+    }
+    return AdvisoryBar(
+      label: label,
+      value: value,
+      text: text,
+      tone: item['tone'] == 'alert'
+          ? AdvisoryBarTone.alert
+          : AdvisoryBarTone.calm,
+    );
+  }
+
+  /// The optional `bars` of a card: only the usable items, in order; empty
+  /// when the field is absent, is not a list or has nothing usable.
+  static List<AdvisoryBar> parseAll(Object? json) {
+    if (json is! List) {
+      return const [];
+    }
+    return [for (final item in json) ?tryParse(item)]
+        .take(advisoryBarsMax)
+        .toList(growable: false);
+  }
+
+  /// How a screen reader says it: "Agora: 1.500 W".
+  String get spoken => '$label: $text';
+}
+
 /// One notice of one inverter ("Rede fora", "Gerador", "Reduzir o consumo"...).
 class AdvisoryCard {
   const AdvisoryCard({
@@ -59,6 +123,7 @@ class AdvisoryCard {
     required this.title,
     required this.text,
     this.since,
+    this.bars = const [],
   });
 
   /// `grid_down`, `generator`, `reduce_consumption`, `high_load`,
@@ -74,6 +139,9 @@ class AdvisoryCard {
   /// ISO time the situation began, when it makes sense.
   final String? since;
 
+  /// Optional bars under the text; empty on a card that has none.
+  final List<AdvisoryBar> bars;
+
   factory AdvisoryCard.fromJson(Map<String, dynamic> json) => AdvisoryCard(
     code: _text(json['code']),
     severity: _severity(json['severity']),
@@ -81,6 +149,7 @@ class AdvisoryCard {
     title: _text(json['title']),
     text: _text(json['text']),
     since: _textOrNull(json['since']),
+    bars: AdvisoryBar.parseAll(json['bars']),
   );
 }
 

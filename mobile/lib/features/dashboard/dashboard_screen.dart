@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/network/api_client.dart' show JsonMap;
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/animated_energy_flow.dart';
 import '../../shared/app_widgets.dart';
 import '../../shared/battery_forecast.dart';
+import '../../shared/clock_builder.dart';
 import '../../shared/energy_summary.dart';
 import '../../shared/formatters.dart';
 import '../advisor/advisor_banner.dart';
@@ -13,8 +15,10 @@ import '../advisor/advisor_models.dart';
 import '../advisor/advisor_section.dart';
 import '../live/live_feed.dart';
 import '../live/live_sections.dart';
+import '../live/live_situation.dart' show liveFreshSeconds;
 import 'battery_cycle_card.dart';
 import 'on_grid_card.dart';
+import 'reading_age.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -26,6 +30,11 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   final _scroll = ScrollController();
   final _advisoriesKey = GlobalKey();
+
+  /// The answer of the overview the ages below are counted from, and when it
+  /// reached the device.
+  AsyncValue<JsonMap>? _answer;
+  ReadingClock? _clock;
 
   @override
   void dispose() {
@@ -93,7 +102,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final state = ref.watch(dashboardProvider(plantId));
     // The last hour and the advisories follow the overview's own refresh.
     final live = ref.watch(liveFeedProvider(plantId));
+    final fresh = state is AsyncData<JsonMap> && !identical(state, _answer);
+    final value = state.value;
+    if (value != null && (fresh || _clock == null)) {
+      _answer = state;
+      _clock = ReadingClock(
+        receivedAt: ref.read(deviceClockProvider)(),
+        serverTime: parseNumber(value['server_time']),
+      );
+    }
+    // The overview asks again every 5 s: a round that fails (no signal, 429)
+    // keeps what is on screen, and the age below says how old it is.
     return state.when(
+      skipError: true,
       loading: () => const LoadingPanel(),
       error: (error, stackTrace) => Padding(
         padding: const EdgeInsets.all(20),
@@ -117,6 +138,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         final inverters = asJsonMaps(data['inverters']);
         final generationDevices = asJsonMaps(data['generation_devices']);
         final serverTime = parseNumber(data['server_time']);
+        final clock = _clock!;
         return RefreshIndicator(
           onRefresh: () {
             ref.invalidate(batteryCycleProvider);
@@ -162,10 +184,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(
-                'Atualizado ${formatTimestamp(data['server_time'])} · puxe para atualizar',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ClockBuilder<String>(
+                select: (now) => ageInWords(clock.sinceReceived(now)),
+                builder: (context, age) => Text(
+                  'Atualizado $age · puxe para atualizar',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -189,6 +214,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     child: _InverterCard(
                       inverter: inverter,
                       serverTime: serverTime,
+                      clock: clock,
                       live: live,
                     ),
                   ),
@@ -230,11 +256,15 @@ class _InverterCard extends StatelessWidget {
   const _InverterCard({
     required this.inverter,
     required this.live,
+    required this.clock,
     this.serverTime,
   });
 
   final Map<String, dynamic> inverter;
   final double? serverTime;
+
+  /// To tell how old the reading is, second by second.
+  final ReadingClock clock;
 
   /// The last hour and the advisories of the plant.
   final LiveBundle live;
@@ -330,15 +360,30 @@ class _InverterCard extends StatelessWidget {
             ),
             if (inverter['timestamp'] != null) ...[
               const SizedBox(height: 5),
-              Text(
-                'Última leitura · ${formatTimestamp(inverter['timestamp'])}',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ClockBuilder<String>(
+                select: (now) {
+                  final age = clock.ageOf(inverter['timestamp'], now);
+                  return age == null ? 'horário indisponível' : ageInWords(age);
+                },
+                builder: (context, age) => Text(
+                  'Última leitura · $age',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
             const SizedBox(height: 12),
-            AnimatedEnergyFlow(inverter: inverter),
+            // The dots run while the reading is recent, with or without the
+            // device's wish for fewer animations; an old one stands still.
+            ClockBuilder<bool>(
+              select: (now) {
+                final age = clock.ageOf(inverter['timestamp'], now);
+                return online && age != null && age <= liveFreshSeconds;
+              },
+              builder: (context, live) =>
+                  AnimatedEnergyFlow(inverter: inverter, live: live),
+            ),
             LiveChartSection(
               inverter: inverter,
               bundle: live,

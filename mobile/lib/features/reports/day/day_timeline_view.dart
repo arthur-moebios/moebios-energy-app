@@ -215,6 +215,15 @@ class _DayTimelineViewState extends ConsumerState<DayTimelineView> {
           style: theme.textTheme.bodyLarge?.copyWith(height: 1.5),
         ),
       if (inverter.headline.isNotEmpty) gap,
+      // "Quem alimentou a casa" comes right after the summary sentence; the
+      // alert and the number cards are below it.
+      DayTracksCard(
+        timeline: timeline,
+        inverter: inverter,
+        cursor: _cursor,
+        onCursor: pick,
+      ),
+      gap,
       DayGridAlert(inverter: inverter),
       if (DayGridAlert.shows(inverter)) gap,
       DayStatsGrid(inverter: inverter),
@@ -237,13 +246,6 @@ class _DayTimelineViewState extends ConsumerState<DayTimelineView> {
           ),
         ),
       ],
-      gap,
-      DayTracksCard(
-        timeline: timeline,
-        inverter: inverter,
-        cursor: _cursor,
-        onCursor: pick,
-      ),
       gap,
       DayCurveCard(
         timeline: timeline,

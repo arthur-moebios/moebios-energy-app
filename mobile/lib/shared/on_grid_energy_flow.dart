@@ -8,8 +8,10 @@ import 'formatters.dart';
 /// It only draws what the inverter measures: the DC power coming in from the
 /// panels and the AC power going out. It never invents a battery, the house
 /// consumption or a net export figure. Each leg animates only while its power
-/// is positive AND the reading is recent, and nothing moves when the system
-/// asks to reduce motion.
+/// is positive AND the reading is recent. The dots are data (where the energy
+/// goes, and that it is going now), not decoration: they run while the card
+/// is live even when the device asks for fewer animations, and stand still
+/// when the reading is old.
 class OnGridEnergyFlow extends StatefulWidget {
   const OnGridEnergyFlow({
     required this.pvPowerW,
@@ -37,16 +39,15 @@ class OnGridEnergyFlow extends StatefulWidget {
   static bool legFlows(double? powerW, bool readingIsRecent) =>
       readingIsRecent && powerW != null && powerW > flowThresholdW;
 
-  /// Whether anything should move on screen.
+  /// Whether anything should move on screen: a leg with power on a recent
+  /// reading. The device's wish for fewer animations does not change it.
   static bool shouldAnimate({
     required double? pvPowerW,
     required double? acPowerW,
     required bool readingIsRecent,
-    required bool reduceMotion,
   }) =>
-      !reduceMotion &&
-      (legFlows(pvPowerW, readingIsRecent) ||
-          legFlows(acPowerW, readingIsRecent));
+      legFlows(pvPowerW, readingIsRecent) ||
+      legFlows(acPowerW, readingIsRecent);
 
   @override
   State<OnGridEnergyFlow> createState() => _OnGridEnergyFlowState();
@@ -55,7 +56,6 @@ class OnGridEnergyFlow extends StatefulWidget {
 class _OnGridEnergyFlowState extends State<OnGridEnergyFlow>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -63,20 +63,17 @@ class _OnGridEnergyFlowState extends State<OnGridEnergyFlow>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1600),
+      // The dots keep running with "fewer animations" on: the controller must
+      // not be slowed down for it.
+      animationBehavior: AnimationBehavior.preserve,
     );
+    _syncAnimation();
   }
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _reduceMotion = MediaQuery.disableAnimationsOf(context);
-    _syncAnimation();
   }
 
   @override
@@ -90,7 +87,6 @@ class _OnGridEnergyFlowState extends State<OnGridEnergyFlow>
       pvPowerW: widget.pvPowerW,
       acPowerW: widget.acPowerW,
       readingIsRecent: widget.readingIsRecent,
-      reduceMotion: _reduceMotion,
     );
     if (animate && !_controller.isAnimating) {
       _controller.repeat();
@@ -371,7 +367,7 @@ class _OnGridFlowPainter extends CustomPainter {
     }
     final dotPaint = Paint()..color = color;
     for (var particle = 0; particle < 3; particle++) {
-      // Reduced motion / a stopped controller leave the dots evenly spaced.
+      // A stopped controller (old reading) leaves the dots evenly spaced.
       final t = animated ? (progress + particle / 3) % 1 : (particle + 0.5) / 3;
       canvas.drawCircle(Offset.lerp(from, to, t)!, 3.4, dotPaint);
     }

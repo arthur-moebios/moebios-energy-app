@@ -100,6 +100,8 @@ class _SystemScreenState extends ConsumerState<SystemScreen> {
                 gridDevices: gridDevices,
                 now: now,
                 onOpenReports: _openReports,
+                plantId: plantId,
+                catalog: dashboardData['equipment_catalog'],
               ),
             ),
             _part(

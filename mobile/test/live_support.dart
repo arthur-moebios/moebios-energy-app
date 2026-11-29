@@ -64,7 +64,7 @@ Future<BatteryCycle> _noCycleRoute() async {
 
 /// The overview with a fixed dashboard answer and a fake live server.
 /// [minRefresh] defaults to zero so a test can refresh at will; a test about
-/// the throttle passes the real 15 s.
+/// the throttle passes the real 30 s.
 Widget liveScreen(
   Map<String, dynamic> dashboard,
   FakeLiveApi api, {

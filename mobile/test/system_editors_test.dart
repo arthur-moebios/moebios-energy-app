@@ -110,6 +110,14 @@ void main() {
         'abc': null,
         '5,5,5': null,
         '1.234,5': 1234.5,
+        '12.345,6': 12345.6,
+        ',5': 0.5,
+        // The American way is not read: it would be 1,2345 by mistake.
+        '1,234.5': null,
+        '1,5.5': null,
+        '1.5,5': null,
+        '12.34,5': null,
+        '0,5.': null,
       };
       cases.forEach((text, expected) {
         expect(parseLocalizedNumber(text), expected, reason: '"$text"');

@@ -17,6 +17,7 @@ class SimulationReport extends StatelessWidget {
     required this.onPlanRecharge,
     required this.onCount,
     super.key,
+    this.whatIf,
   });
 
   final Map<String, dynamic> report;
@@ -30,6 +31,11 @@ class SimulationReport extends StatelessWidget {
 
   /// A new text for "Quantas placas ao todo" ("Simular com N placas").
   final ValueChanged<String> onCount;
+
+  /// "Simular um dia": the whole day with one thing changed. It sits after "A
+  /// bateria aguenta?" and before "De onde vêm esses números", as on the
+  /// website.
+  final Widget? whatIf;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +65,7 @@ class SimulationReport extends StatelessWidget {
         gap,
         SimBatteryCard(model: model),
         gap,
+        if (whatIf != null) ...[whatIf!, gap],
         SimSources(model: model),
       ],
     );

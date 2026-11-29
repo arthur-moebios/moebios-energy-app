@@ -23,17 +23,12 @@ void main() {
   setUpAll(initPtBr);
 
   group('shouldAnimate', () {
-    bool animate({
-      double? pv,
-      double? ac,
-      bool recent = true,
-      bool reduce = false,
-    }) => OnGridEnergyFlow.shouldAnimate(
-      pvPowerW: pv,
-      acPowerW: ac,
-      readingIsRecent: recent,
-      reduceMotion: reduce,
-    );
+    bool animate({double? pv, double? ac, bool recent = true}) =>
+        OnGridEnergyFlow.shouldAnimate(
+          pvPowerW: pv,
+          acPowerW: ac,
+          readingIsRecent: recent,
+        );
 
     test('moves only with positive power and a recent reading', () {
       expect(animate(pv: 480, ac: 140), isTrue);
@@ -44,10 +39,6 @@ void main() {
       expect(animate(pv: -20, ac: -3), isFalse);
       expect(animate(), isFalse, reason: 'no reading at all');
       expect(animate(pv: 480, ac: 140, recent: false), isFalse);
-    });
-
-    test('never moves when the system asks to reduce motion', () {
-      expect(animate(pv: 480, ac: 140, reduce: true), isFalse);
     });
   });
 
@@ -102,16 +93,88 @@ void main() {
     expect(find.text('0 W CC'), findsOneWidget);
   });
 
-  testWidgets('respects the reduce-motion setting', (tester) async {
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  group('with the device asking for fewer animations', () {
+    void reduceMotion(WidgetTester tester) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+    }
 
-    await tester.pumpWidget(_flow());
-    await tester.pumpAndSettle();
+    /// What the painter of the legs has: [progress] along the line and
+    /// whether the dots are running (otherwise they sit evenly spaced).
+    ({double progress, bool running}) dots(WidgetTester tester) {
+      final paint = tester
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: find.byType(OnGridEnergyFlow),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .firstWhere(
+            (paint) => paint.painter.runtimeType.toString().contains('OnGrid'),
+          );
+      final painter = paint.painter! as dynamic;
+      return (
+        progress: painter.progress as double,
+        running: painter.animated as bool,
+      );
+    }
 
-    expect(tester.binding.hasScheduledFrame, isFalse);
-    expect(find.text('481 W CC'), findsOneWidget);
+    testWidgets('the dots still run while the card is live', (tester) async {
+      reduceMotion(tester);
+      await tester.pumpWidget(_flow());
+      await tester.pump(const Duration(milliseconds: 300));
+      final first = dots(tester);
+      await tester.pump(const Duration(milliseconds: 300));
+      final second = dots(tester);
+
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      expect(first.running, isTrue);
+      expect(second.progress, isNot(first.progress), reason: 'they moved');
+      expect(find.text('481 W CC'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('they stand still when the reading is old', (tester) async {
+      reduceMotion(tester);
+      await tester.pumpWidget(_flow(recent: false));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(dots(tester).running, isFalse);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('they stop when a live card turns old, and run again', (
+      tester,
+    ) async {
+      reduceMotion(tester);
+      await tester.pumpWidget(_flow());
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(dots(tester).running, isTrue);
+
+      await tester.pumpWidget(_flow(recent: false));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(dots(tester).running, isFalse);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      await tester.pumpWidget(_flow());
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(dots(tester).running, isTrue);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('and without power nothing runs', (tester) async {
+      reduceMotion(tester);
+      await tester.pumpWidget(_flow(pv: 0, ac: 0));
+      await tester.pumpAndSettle();
+
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
   });
 
   testWidgets('says "Sem leitura" when the inverter has not reported', (

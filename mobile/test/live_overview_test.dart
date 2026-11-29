@@ -296,7 +296,7 @@ void main() {
       expect(api.recentCalls, 1);
       expect(api.advisoriesCalls, 1);
 
-      // The overview refreshes (30 s timer, pull, button) and the server is
+      // The overview refreshes (5 s rounds, pull, button) and the server is
       // unreachable now: nothing on screen changes.
       api
         ..recent = null
@@ -321,7 +321,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('never faster than every 15 seconds', (tester) async {
+    testWidgets('never faster than every 30 seconds', (tester) async {
       useNarrowPhone(tester, height: 9000);
       addTearDown(tester.view.reset);
       final api = _gridApi();
@@ -329,7 +329,7 @@ void main() {
         liveScreen(
           _gridDashboard(),
           api,
-          minRefresh: const Duration(seconds: 15),
+          minRefresh: const Duration(seconds: 30),
         ),
       );
       await _settle(tester);

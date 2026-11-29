@@ -6,9 +6,16 @@ import '../core/theme/app_theme.dart';
 import 'formatters.dart';
 
 class AnimatedEnergyFlow extends StatefulWidget {
-  const AnimatedEnergyFlow({required this.inverter, super.key});
+  const AnimatedEnergyFlow({required this.inverter, this.live, super.key});
 
   final Map<String, dynamic> inverter;
+
+  /// The reading is recent (the card is "ao vivo"). The dots of the flow run
+  /// while it is, whatever the device asks for in fewer animations: they are
+  /// data (which way, how much), not decoration. With an old reading, or no
+  /// connection, everything stands still. Null follows the inverter's own
+  /// `online` flag.
+  final bool? live;
 
   @override
   State<AnimatedEnergyFlow> createState() => _AnimatedEnergyFlowState();
@@ -17,7 +24,8 @@ class AnimatedEnergyFlow extends StatefulWidget {
 class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  bool? _animationsAllowed;
+
+  bool get _live => widget.live ?? widget.inverter['online'] == true;
 
   @override
   void initState() {
@@ -25,7 +33,22 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
-    )..repeat();
+      // The dots keep running with "fewer animations" on: the controller must
+      // not be slowed down for it.
+      animationBehavior: AnimationBehavior.preserve,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncController();
+  }
+
+  @override
+  void didUpdateWidget(AnimatedEnergyFlow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncController();
   }
 
   @override
@@ -34,17 +57,18 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
     super.dispose();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final animationsAllowed = !MediaQuery.disableAnimationsOf(context);
-    if (_animationsAllowed == animationsAllowed) {
-      return;
-    }
-    _animationsAllowed = animationsAllowed;
-    if (animationsAllowed) {
-      _controller.repeat();
-    } else {
+  /// Runs while the reading is live; stands still otherwise. "Fewer
+  /// animations" only takes away the swaying of the inverter, not the dots:
+  /// with it on, the clock runs only while a line has energy on it.
+  void _syncController() {
+    final dots = _flowLegs(widget.inverter)
+        .any((leg) => leg.active && !leg.down);
+    final swaying = !MediaQuery.disableAnimationsOf(context);
+    if (_live && (dots || swaying)) {
+      if (!_controller.isAnimating) {
+        _controller.repeat();
+      }
+    } else if (_controller.isAnimating) {
       _controller.stop();
     }
   }
@@ -56,41 +80,12 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
     final online = inverter['online'] == true;
     final pvPower = parseNumber(inverter['pv_power']);
     final outputPower = parseNumber(inverter['ac_output_power']);
-    final batteryPower = parseNumber(inverter['battery_power']);
     final batteryDirection = flow['battery_direction']?.toString();
     final gridDirection = flow['grid_direction']?.toString();
     // The inverter reports "idle" for the grid direction when the grid is
     // gone, so the availability bit has to win: no grid is no grid.
     final gridDown = flow['grid_available'] == false;
-    final legs = <_FlowLeg>[
-      _FlowLeg(
-        name: 'solar',
-        active: online && (flow['pv_generating'] == true || (pvPower ?? 0) > 5),
-      ),
-      _FlowLeg(
-        name: 'grid',
-        active:
-            online &&
-            !gridDown &&
-            (gridDirection == 'importing' || gridDirection == 'exporting'),
-        reverse: gridDirection == 'exporting',
-        down: online && gridDown,
-      ),
-      _FlowLeg(
-        name: 'battery',
-        active:
-            online &&
-            (batteryDirection == 'charging' ||
-                batteryDirection == 'discharging') &&
-            (batteryPower?.abs() ?? 0) > 5,
-        reverse: batteryDirection == 'charging',
-      ),
-      _FlowLeg(
-        name: 'load',
-        active: online && (outputPower ?? 0) > 5,
-        reverse: true,
-      ),
-    ];
+    final legs = _flowLegs(inverter);
     final batteryEstimate = asJsonMap(inverter['battery_estimate']);
     final soc = parseNumber(batteryEstimate['soc_percent']);
     final socCandidate =
@@ -135,6 +130,7 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
         ? 'assets/inverters/felicity-ivem.png'
         : null;
     final confirmedFlow = online && legs.any((leg) => leg.active);
+    final live = _live;
     final animationsDisabled = MediaQuery.disableAnimationsOf(context);
 
     return Semantics(
@@ -191,7 +187,8 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
                       animation: _controller,
                       builder: (context, child) => CustomPaint(
                         painter: _EnergyFlowPainter(
-                          progress: animationsDisabled ? 0 : _controller.value,
+                          // The dots: they run whenever the card is live.
+                          progress: live ? _controller.value : 0,
                           legs: legs,
                           side: side,
                           baseHeight: baseHeight,
@@ -261,7 +258,9 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
                     child: AnimatedBuilder(
                       animation: _controller,
                       builder: (context, child) {
-                        final phase = animationsDisabled
+                        // The swaying is decoration: it follows the device's
+                        // wish for fewer animations.
+                        final phase = animationsDisabled || !live
                             ? 0.0
                             : _controller.value;
                         final bob = math.sin(phase * math.pi * 2);
@@ -339,6 +338,49 @@ class _AnimatedEnergyFlowState extends State<AnimatedEnergyFlow>
       ),
     );
   }
+}
+
+/// The four lines of the flow and which of them carry energy now.
+List<_FlowLeg> _flowLegs(Map<String, dynamic> inverter) {
+  final flow = asJsonMap(inverter['flow']);
+  final online = inverter['online'] == true;
+  final pvPower = parseNumber(inverter['pv_power']);
+  final outputPower = parseNumber(inverter['ac_output_power']);
+  final batteryPower = parseNumber(inverter['battery_power']);
+  final batteryDirection = flow['battery_direction']?.toString();
+  final gridDirection = flow['grid_direction']?.toString();
+  // The inverter reports "idle" for the grid direction when the grid is
+  // gone, so the availability bit has to win: no grid is no grid.
+  final gridDown = flow['grid_available'] == false;
+  return <_FlowLeg>[
+    _FlowLeg(
+      name: 'solar',
+      active: online && (flow['pv_generating'] == true || (pvPower ?? 0) > 5),
+    ),
+    _FlowLeg(
+      name: 'grid',
+      active:
+          online &&
+          !gridDown &&
+          (gridDirection == 'importing' || gridDirection == 'exporting'),
+      reverse: gridDirection == 'exporting',
+      down: online && gridDown,
+    ),
+    _FlowLeg(
+      name: 'battery',
+      active:
+          online &&
+          (batteryDirection == 'charging' ||
+              batteryDirection == 'discharging') &&
+          (batteryPower?.abs() ?? 0) > 5,
+      reverse: batteryDirection == 'charging',
+    ),
+    _FlowLeg(
+      name: 'load',
+      active: online && (outputPower ?? 0) > 5,
+      reverse: true,
+    ),
+  ];
 }
 
 class _FlowEndpoint extends StatelessWidget {

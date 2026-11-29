@@ -1,0 +1,12 @@
+{
+ "status": "no_battery",
+ "message": "Este inversor não tem bateria cadastrada, então não há o que simular.",
+ "inverter": {
+  "id": 3,
+  "name": "Inversor C",
+  "has_battery": false,
+  "has_panels": true
+ },
+ "version": 1,
+ "timezone": "America/Sao_Paulo"
+}

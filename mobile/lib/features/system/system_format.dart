@@ -92,14 +92,27 @@ String plainNumberText(num value) {
 /// decimal mark and a dot between groups of three digits is the thousands
 /// mark ("5.500" is 5500, "5.500,5" is 5500.5), while a dot with other digits
 /// after it is taken as the decimal mark ("1.5" is 1.5, "0.750" is 0.75).
-/// Null when it is not a number.
+/// A dot after the comma ("1,234.5") is not a number. Null when it is not.
 double? parseLocalizedNumber(String text) {
   var value = text.trim().replaceAll(RegExp(r'\s'), '');
   if (value.isEmpty) {
     return null;
   }
   if (value.contains(',')) {
-    value = value.replaceAll('.', '').replaceAll(',', '.');
+    // The comma is the decimal mark: what comes after it is digits only, and
+    // before it a dot can only be a thousands mark ("1.234,5"). "1,234.5" is
+    // the American way and is not read: it would be 1,2345 by mistake.
+    final parts = value.split(',');
+    if (parts.length != 2) {
+      return null;
+    }
+    final whole = parts[0];
+    final decimals = parts[1];
+    final grouped = RegExp(r'^[1-9]\d{0,2}(\.\d{3})+$').hasMatch(whole);
+    if (decimals.contains('.') || (whole.contains('.') && !grouped)) {
+      return null;
+    }
+    value = '${whole.replaceAll('.', '')}.$decimals';
   } else if (RegExp(r'^[1-9]\d{0,2}(\.\d{3})+$').hasMatch(value)) {
     value = value.replaceAll('.', '');
   }
